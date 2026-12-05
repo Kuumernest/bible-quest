@@ -1,0 +1,155 @@
+{
+  "about": "Drafted Who Am I? questions. Clues run from hardest to easiest. Each clue names the KJV verse it comes from and a keyword the build checks against that verse. They enter the game as 'review' and only reach players after an administrator publishes them.",
+  "characters": [
+    { "answer": "Moses", "book": "Exod", "clues": [
+      { "text": "My mother hid me for three months, then laid me in an ark of bulrushes by the river.", "ref": "Exod.2.3", "keyword": "bulrushes" },
+      { "text": "I saw a bush that burned with fire but was not consumed.", "ref": "Exod.3.2", "keyword": "bush" },
+      { "text": "I told Pharaoh: Let my people go.", "ref": "Exod.5.1", "keyword": "Let my people go" },
+      { "text": "I received two tables of stone, written with the finger of God.", "ref": "Exod.31.18", "keyword": "finger of God" } ] },
+    { "answer": "Noah", "book": "Gen", "clues": [
+      { "text": "I found grace in the eyes of the LORD.", "ref": "Gen.6.8", "keyword": "grace" },
+      { "text": "I was six hundred years old when the waters came upon the earth.", "ref": "Gen.7.6", "keyword": "six hundred years" },
+      { "text": "I was told to build with gopher wood.", "ref": "Gen.6.14", "keyword": "gopher" },
+      { "text": "A dove came back to me with an olive leaf in her mouth.", "ref": "Gen.8.11", "keyword": "olive leaf" } ] },
+    { "answer": "Abraham", "book": "Gen", "clues": [
+      { "text": "I believed in the LORD, and he counted it to me for righteousness.", "ref": "Gen.15.6", "keyword": "righteousness" },
+      { "text": "I was told to offer my son on a mountain in the land of Moriah.", "ref": "Gen.22.2", "keyword": "Moriah" },
+      { "text": "God told me to leave my country, my kindred and my father's house.", "ref": "Gen.12.1", "keyword": "Get thee out of thy country" },
+      { "text": "God changed my name, for I was to be a father of many nations.", "ref": "Gen.17.5", "keyword": "father of many nations" } ] },
+    { "answer": "Joseph", "book": "Gen", "clues": [
+      { "text": "I told Pharaoh that seven good kine are seven years.", "ref": "Gen.41.26", "keyword": "seven good kine" },
+      { "text": "I was made ruler over all the land of Egypt.", "ref": "Gen.41.43", "keyword": "ruler over all the land of Egypt" },
+      { "text": "My brothers sold me for twenty pieces of silver.", "ref": "Gen.37.28", "keyword": "twenty pieces of silver" },
+      { "text": "My father made me a coat of many colours.", "ref": "Gen.37.3", "keyword": "coat of many colours" } ] },
+    { "answer": "David", "book": "1Sam", "clues": [
+      { "text": "The women sang that Saul had slain his thousands, and I my ten thousands.", "ref": "1Sam.18.7", "keyword": "ten thousands" },
+      { "text": "I was the youngest son, keeping the sheep, when the prophet came to my father.", "ref": "1Sam.16.11", "keyword": "keepeth the sheep" },
+      { "text": "I wrote: The LORD is my shepherd; I shall not want.", "ref": "Ps.23.1", "keyword": "Psalm of David" },
+      { "text": "I defeated the Philistine with a sling and with a stone.", "ref": "1Sam.17.50", "keyword": "sling" } ] },
+    { "answer": "Samson", "book": "Judg", "clues": [
+      { "text": "Before my birth it was said that no razor should come on my head.", "ref": "Judg.13.5", "keyword": "no razor" },
+      { "text": "I tore a young lion apart with nothing in my hand.", "ref": "Judg.14.6", "keyword": "nothing in his hand" },
+      { "text": "I slew a thousand men with the jawbone of an ass.", "ref": "Judg.15.15", "keyword": "jawbone" },
+      { "text": "I loved a woman in the valley of Sorek whose name was Delilah.", "ref": "Judg.16.4", "keyword": "Delilah" } ] },
+    { "answer": "Ruth", "book": "Ruth", "clues": [
+      { "text": "My son was Obed, the father of Jesse, the father of David.", "ref": "Ruth.4.17", "keyword": "Obed" },
+      { "text": "I was a Moabitess who asked to glean ears of corn.", "ref": "Ruth.2.2", "keyword": "Moabitess" },
+      { "text": "I gleaned in a field that belonged to Boaz.", "ref": "Ruth.2.3", "keyword": "Boaz" },
+      { "text": "I said to my mother-in-law: whither thou goest, I will go.", "ref": "Ruth.1.16", "keyword": "whither thou goest" } ] },
+    { "answer": "Daniel", "book": "Dan", "clues": [
+      { "text": "I purposed in my heart not to defile myself with the king's meat.", "ref": "Dan.1.8", "keyword": "defile" },
+      { "text": "I read the writing on the wall: MENE, MENE, TEKEL, UPHARSIN.", "ref": "Dan.5.25", "keyword": "MENE" },
+      { "text": "I was cast into the den of lions.", "ref": "Dan.6.16", "keyword": "den of lions" },
+      { "text": "My God sent his angel and shut the lions' mouths.", "ref": "Dan.6.22", "keyword": "shut the lions" } ] },
+    { "answer": "Elijah", "book": "1Kgs", "clues": [
+      { "text": "Ravens brought me bread and flesh by the brook.", "ref": "1Kgs.17.6", "keyword": "ravens" },
+      { "text": "After the wind, the earthquake and the fire, I heard a still small voice.", "ref": "1Kgs.19.12", "keyword": "still small voice" },
+      { "text": "On Mount Carmel the fire of the LORD fell and consumed the sacrifice.", "ref": "1Kgs.18.38", "keyword": "fire of the LORD fell" },
+      { "text": "I went up by a whirlwind into heaven.", "ref": "2Kgs.2.11", "keyword": "whirlwind" } ] },
+    { "answer": "Jonah", "book": "Jonah", "clues": [
+      { "text": "I rose up to flee unto Tarshish from the presence of the LORD.", "ref": "Jonah.1.3", "keyword": "Tarshish" },
+      { "text": "When the sailors cast me into the sea, it ceased from her raging.", "ref": "Jonah.1.15", "keyword": "raging" },
+      { "text": "I cried that in forty days Nineveh would be overthrown.", "ref": "Jonah.3.4", "keyword": "Nineveh" },
+      { "text": "The LORD prepared a great fish to swallow me.", "ref": "Jonah.1.17", "keyword": "great fish" } ] },
+    { "answer": "Esther", "book": "Esth", "clues": [
+      { "text": "When my father and mother were dead, my cousin took me for his own daughter.", "ref": "Esth.2.7", "keyword": "his own daughter" },
+      { "text": "I was asked: who knoweth whether thou art come to the kingdom for such a time as this?", "ref": "Esth.4.14", "keyword": "such a time as this" },
+      { "text": "I said: if I perish, I perish.", "ref": "Esth.4.16", "keyword": "if I perish" },
+      { "text": "Haman was hanged on the gallows he had prepared for Mordecai.", "ref": "Esth.7.10", "keyword": "gallows" } ] },
+    { "answer": "Peter", "book": "Matt", "clues": [
+      { "text": "After my preaching, about three thousand souls were added in one day.", "ref": "Acts.2.41", "keyword": "three thousand" },
+      { "text": "I came down out of the ship and walked on the water.", "ref": "Matt.14.29", "keyword": "walked on the water" },
+      { "text": "I remembered the word: before the cock crow, thou shalt deny me thrice.", "ref": "Matt.26.75", "keyword": "cock crow" },
+      { "text": "I was a fisherman told: I will make you fishers of men.", "ref": "Matt.4.19", "keyword": "fishers of men" } ] },
+    { "answer": "Paul", "book": "Acts", "clues": [
+      { "text": "I was born in Tarsus and brought up at the feet of Gamaliel.", "ref": "Acts.22.3", "keyword": "Gamaliel" },
+      { "text": "A light from heaven shone round about me as I came near Damascus.", "ref": "Acts.9.3", "keyword": "Damascus" },
+      { "text": "I wrote: I can do all things through Christ which strengtheneth me.", "ref": "Phil.4.13", "keyword": "I can do all things" },
+      { "text": "I was first called Saul.", "ref": "Acts.13.9", "keyword": "also is called Paul" } ] },
+    { "answer": "Mary", "book": "Luke", "clues": [
+      { "text": "The angel Gabriel was sent to me in a city of Galilee named Nazareth.", "ref": "Luke.1.26", "keyword": "Gabriel" },
+      { "text": "I said: My soul doth magnify the Lord.", "ref": "Luke.1.46", "keyword": "magnify" },
+      { "text": "I answered: Behold the handmaid of the Lord.", "ref": "Luke.1.38", "keyword": "handmaid" },
+      { "text": "I laid my firstborn son in a manger.", "ref": "Luke.2.7", "keyword": "manger" } ] },
+    { "answer": "John the Baptist", "book": "Matt", "clues": [
+      { "text": "I wore raiment of camel's hair, and ate locusts and wild honey.", "ref": "Matt.3.4", "keyword": "locusts" },
+      { "text": "Jesus came from Galilee to Jordan to be baptized of me.", "ref": "Matt.3.13", "keyword": "Jordan" },
+      { "text": "My head was brought in a charger and given to a damsel.", "ref": "Matt.14.11", "keyword": "charger" },
+      { "text": "I said: Behold the Lamb of God, which taketh away the sin of the world.", "ref": "John.1.29", "keyword": "Lamb of God" } ] },
+    { "answer": "Solomon", "book": "1Kgs", "clues": [
+      { "text": "I asked God for an understanding heart to judge the people.", "ref": "1Kgs.3.9", "keyword": "understanding heart" },
+      { "text": "To find the true mother, I said: Divide the living child in two.", "ref": "1Kgs.3.25", "keyword": "Divide the living child" },
+      { "text": "The queen of Sheba came to prove me with hard questions.", "ref": "1Kgs.10.1", "keyword": "queen of Sheba" },
+      { "text": "I built the house of the LORD and finished it.", "ref": "1Kgs.6.14", "keyword": "built the house" } ] },
+    { "answer": "Elisha", "book": "2Kgs", "clues": [
+      { "text": "Children mocked me, saying: Go up, thou bald head.", "ref": "2Kgs.2.23", "keyword": "bald head" },
+      { "text": "I made the iron axe head swim.", "ref": "2Kgs.6.6", "keyword": "iron did swim" },
+      { "text": "I told Naaman to wash in Jordan seven times.", "ref": "2Kgs.5.10", "keyword": "seven times" },
+      { "text": "I asked for a double portion of my master's spirit.", "ref": "2Kgs.2.9", "keyword": "double portion" } ] },
+    { "answer": "Gideon", "book": "Judg", "clues": [
+      { "text": "The angel greeted me: The LORD is with thee, thou mighty man of valour.", "ref": "Judg.6.12", "keyword": "mighty man of valour" },
+      { "text": "My men blew trumpets and broke their pitchers.", "ref": "Judg.7.20", "keyword": "pitchers" },
+      { "text": "The LORD saved Israel through the three hundred men that lapped.", "ref": "Judg.7.7", "keyword": "three hundred men" },
+      { "text": "I put a fleece of wool on the floor as a sign.", "ref": "Judg.6.37", "keyword": "fleece" } ] },
+    { "answer": "Joshua", "book": "Josh", "clues": [
+      { "text": "With Caleb, I was one of those who searched the land and stood against the bad report.", "ref": "Num.14.6", "keyword": "Caleb" },
+      { "text": "I said: as for me and my house, we will serve the LORD.", "ref": "Josh.24.15", "keyword": "me and my house" },
+      { "text": "I was told: Be strong and of a good courage.", "ref": "Josh.1.9", "keyword": "good courage" },
+      { "text": "When the people shouted, the wall fell down flat.", "ref": "Josh.6.20", "keyword": "fell down flat" } ] },
+    { "answer": "Samuel", "book": "1Sam", "clues": [
+      { "text": "I poured a vial of oil on Saul's head.", "ref": "1Sam.10.1", "keyword": "vial of oil" },
+      { "text": "I took the horn of oil and anointed the youngest son of Jesse.", "ref": "1Sam.16.13", "keyword": "horn of oil" },
+      { "text": "My mother named me because she had asked me of the LORD.", "ref": "1Sam.1.20", "keyword": "asked him of the LORD" },
+      { "text": "As a child I answered: Speak; for thy servant heareth.", "ref": "1Sam.3.10", "keyword": "thy servant heareth" } ] },
+    { "answer": "Lazarus", "book": "John", "clues": [
+      { "text": "I lived in Bethany, the town of Mary and her sister Martha.", "ref": "John.11.1", "keyword": "Martha" },
+      { "text": "I had lain in the grave four days already.", "ref": "John.11.17", "keyword": "four days" },
+      { "text": "At my grave, Jesus wept.", "ref": "John.11.35", "keyword": "Jesus wept" },
+      { "text": "Jesus cried with a loud voice for me to come forth.", "ref": "John.11.43", "keyword": "come forth" } ] },
+    { "answer": "Zacchaeus", "book": "Luke", "clues": [
+      { "text": "I was the chief among the publicans, and I was rich.", "ref": "Luke.19.2", "keyword": "chief among the publicans" },
+      { "text": "I said: the half of my goods I give to the poor.", "ref": "Luke.19.8", "keyword": "half of my goods" },
+      { "text": "I could not see Jesus for the press, because I was little of stature.", "ref": "Luke.19.3", "keyword": "little of stature" },
+      { "text": "I climbed up into a sycomore tree.", "ref": "Luke.19.4", "keyword": "sycomore" } ] },
+    { "answer": "Thomas", "book": "John", "clues": [
+      { "text": "I said: Let us also go, that we may die with him.", "ref": "John.11.16", "keyword": "die with him" },
+      { "text": "I was called Didymus.", "ref": "John.20.24", "keyword": "Didymus" },
+      { "text": "I said I would not believe unless I saw the print of the nails.", "ref": "John.20.25", "keyword": "print of the nails" },
+      { "text": "I answered: My Lord and my God.", "ref": "John.20.28", "keyword": "My Lord and my God" } ] },
+    { "answer": "Judas Iscariot", "book": "Matt", "clues": [
+      { "text": "I had the bag, and bare what was put therein.", "ref": "John.12.6", "keyword": "had the bag" },
+      { "text": "They covenanted with me for thirty pieces of silver.", "ref": "Matt.26.15", "keyword": "thirty pieces of silver" },
+      { "text": "I said, Hail, master; and kissed him.", "ref": "Matt.26.49", "keyword": "kissed him" },
+      { "text": "I cast down the pieces of silver in the temple, and went and hanged myself.", "ref": "Matt.27.5", "keyword": "hanged himself" } ] },
+    { "answer": "Adam", "book": "Gen", "clues": [
+      { "text": "All the days that I lived were nine hundred and thirty years.", "ref": "Gen.5.5", "keyword": "nine hundred and thirty years" },
+      { "text": "I gave names to all cattle, and to the fowl of the air.", "ref": "Gen.2.20", "keyword": "gave names" },
+      { "text": "I said: This is now bone of my bones.", "ref": "Gen.2.23", "keyword": "bone of my bones" },
+      { "text": "I was formed of the dust of the ground.", "ref": "Gen.2.7", "keyword": "dust of the ground" } ] },
+    { "answer": "Eve", "book": "Gen", "clues": [
+      { "text": "I bare a son and said: I have gotten a man from the LORD.", "ref": "Gen.4.1", "keyword": "gotten a man" },
+      { "text": "I was called the mother of all living.", "ref": "Gen.3.20", "keyword": "mother of all living" },
+      { "text": "I was made from a rib taken from the man.", "ref": "Gen.2.22", "keyword": "rib" },
+      { "text": "I said: The serpent beguiled me, and I did eat.", "ref": "Gen.3.13", "keyword": "beguiled" } ] },
+    { "answer": "Cain", "book": "Gen", "clues": [
+      { "text": "I went out and dwelt in the land of Nod.", "ref": "Gen.4.16", "keyword": "Nod" },
+      { "text": "The LORD set a mark upon me.", "ref": "Gen.4.15", "keyword": "mark" },
+      { "text": "I was a tiller of the ground.", "ref": "Gen.4.2", "keyword": "tiller of the ground" },
+      { "text": "I asked: Am I my brother's keeper?", "ref": "Gen.4.9", "keyword": "keeper" } ] },
+    { "answer": "Jacob", "book": "Gen", "clues": [
+      { "text": "I served seven years for Rachel, and they seemed but a few days.", "ref": "Gen.29.20", "keyword": "seven years" },
+      { "text": "I dreamed of a ladder set up on the earth, reaching to heaven.", "ref": "Gen.28.12", "keyword": "ladder" },
+      { "text": "I gave my brother bread and pottage of lentiles for his birthright.", "ref": "Gen.25.34", "keyword": "pottage" },
+      { "text": "After I wrestled, my name was changed to Israel.", "ref": "Gen.32.28", "keyword": "Israel" } ] },
+    { "answer": "Nehemiah", "book": "Neh", "clues": [
+      { "text": "I was the king's cupbearer.", "ref": "Neh.1.11", "keyword": "cupbearer" },
+      { "text": "The wall was finished in fifty and two days.", "ref": "Neh.6.15", "keyword": "fifty and two days" },
+      { "text": "I said to the people: the joy of the LORD is your strength.", "ref": "Neh.8.10", "keyword": "joy of the LORD" },
+      { "text": "I said: Come, and let us build up the wall of Jerusalem.", "ref": "Neh.2.17", "keyword": "build up the wall" } ] },
+    { "answer": "Stephen", "book": "Acts", "clues": [
+      { "text": "I was full of faith and power, and did great wonders among the people.", "ref": "Acts.6.8", "keyword": "full of faith and power" },
+      { "text": "The council saw my face as it had been the face of an angel.", "ref": "Acts.6.15", "keyword": "face of an angel" },
+      { "text": "I said: I see the heavens opened, and the Son of man standing.", "ref": "Acts.7.56", "keyword": "heavens opened" },
+      { "text": "They stoned me as I called upon God.", "ref": "Acts.7.59", "keyword": "stoned" } ] }
+  ]
+}

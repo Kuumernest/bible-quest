@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bible Quest</title>
+  <meta name="description" content="Bible Quest: learn the King James Bible through play, and study the Hebrew, Aramaic and Greek word behind each English word, from cited open datasets." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <script>
+    (function () {
+      var s = null;
+      try { s = JSON.parse(localStorage.getItem('kjv-word-explorer:v1') || 'null'); } catch (e) {}
+      var t = s && s.settings && s.settings.theme;
+      var dark = t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (dark) document.documentElement.classList.add('dark');
+      var f = s && s.settings && s.settings.fontSize;
+      if (f) document.documentElement.style.setProperty('--read-size', f + 'px');
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to Scripture</a>
+  <header class="topbar">
+    <button id="menuBtn" type="button" class="icon-btn only-narrow" aria-label="Open books and study tools" aria-controls="left" aria-expanded="false">☰</button>
+    <a href="#/" class="brand"><span aria-hidden="true">📖</span><span class="brand-text">Bible Quest</span></a>
+    <nav class="passage" aria-label="Choose passage">
+      <label class="sr-only" for="bookSelect">Book</label>
+      <select id="bookSelect" disabled></select>
+      <label class="sr-only" for="chapterSelect">Chapter</label>
+      <select id="chapterSelect" disabled></select>
+    </nav>
+    <form id="searchForm" class="search" role="search">
+      <label class="sr-only" for="searchBox">Search the Bible</label>
+      <input id="searchBox" type="search" placeholder="Search: words, &quot;phrase&quot;, John 3:16, H7225" autocomplete="off" disabled />
+    </form>
+    <div class="tools">
+      <button id="fontDown" type="button" class="icon-btn" aria-label="Smaller text">A−</button>
+      <button id="fontUp" type="button" class="icon-btn" aria-label="Larger text">A+</button>
+      <button id="soundBtn" type="button" class="icon-btn" data-sound-toggle aria-label="Turn game sounds off">🔊</button>
+      <button id="themeBtn" type="button" class="icon-btn" aria-label="Switch to dark theme"><span id="themeIcon" aria-hidden="true">🌙</span></button>
+      <button id="studyBtn" type="button" class="icon-btn only-mid" aria-label="Show word study" aria-controls="right" aria-expanded="false">🔍</button>
+    </div>
+  </header>
+
+  <nav class="questnav" aria-label="Bible Quest">
+    <a href="#/" data-section="home"><span aria-hidden="true">🏠</span> Home</a>
+    <a href="#/adventure" data-section="adventure"><span aria-hidden="true">🗺️</span> Adventure</a>
+    <a href="#/play" data-section="play"><span aria-hidden="true">🎮</span> Play</a>
+    <a href="#/bible" data-section="bible"><span aria-hidden="true">📖</span> Bible</a>
+    <a href="#/lexicon" data-section="lexicon"><span aria-hidden="true">🔤</span> Word Explorer</a>
+    <a href="#/rewards" data-section="rewards"><span aria-hidden="true">🎁</span> Rewards</a>
+    <a href="#/profile" data-section="profile"><span aria-hidden="true">👤</span> Profile</a>
+    <a href="#/admin" data-section="admin" hidden><span aria-hidden="true">🛠</span> Admin</a>
+  </nav>
+
+  <div id="storageWarning" class="banner" role="alert" hidden>
+    Your browser is not letting this page save data. Bookmarks, notes and highlights will be lost when you close it.
+  </div>
+
+  <div class="shell">
+    <aside id="left" class="side left" aria-label="Books and study tools"></aside>
+    <main id="main" class="main" tabindex="-1"></main>
+    <aside id="right" class="side right" aria-label="Word study">
+      <div class="sheet-handle only-narrow"><button id="closeStudy" type="button" class="icon-btn" aria-label="Close word study">✕</button></div>
+      <div id="studyRoot"></div>
+    </aside>
+  </div>
+  <footer class="footer">
+    KJV text and Strong's links: CrossWire Bible Society. Hebrew and Greek data:
+    <a href="https://www.STEPBible.org" target="_blank" rel="noopener">STEP Bible</a> (CC BY 4.0).
+    Derivations: Open Scriptures Strong's (CC BY-SA). Cross references:
+    <a href="https://www.openbible.info/labs/cross-references/" target="_blank" rel="noopener">OpenBible.info</a> (CC BY).
+    Dictionary: Easton's 1897 (public domain). <a href="#/about">Sources and licences</a>
+  </footer>
+  <div id="scrim" class="scrim" hidden></div>
+  <div id="popover" class="popover" role="tooltip" hidden></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

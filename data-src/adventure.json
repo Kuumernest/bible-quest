@@ -1,0 +1,320 @@
+{
+  "about": "Bible Quest adventure. Story text is written for the game; every puzzle answer comes from the KJV passage the player reads, and scripts/build-quest.mjs checks each reference and keyword against the KJV before the game can use it.",
+  "artifacts": {
+    "olive-leaf": { "name": "Olive Leaf", "icon": "🌿", "ref": "Gen.8.11", "text": "The dove came back to Noah in the evening with an olive leaf in her mouth, and Noah knew the waters had gone down from the earth." },
+    "ark": { "name": "Noah's Ark", "icon": "🛶", "ref": "Gen.6.14", "text": "An ark of gopher wood, pitched within and without, built because God warned Noah of the flood." },
+    "coat": { "name": "Coat of Many Colours", "icon": "🧥", "ref": "Gen.37.3", "text": "Israel loved Joseph more than all his children and made him a coat of many colours. His brothers hated him for it." },
+    "silver-cup": { "name": "Joseph's Silver Cup", "icon": "🏆", "ref": "Gen.44.2", "text": "Joseph had his silver cup put in Benjamin's sack, to test whether his brothers had changed." },
+    "pillar": { "name": "Pillar of Cloud", "icon": "☁️", "ref": "Exod.14.19", "text": "The pillar of the cloud moved from before Israel and stood behind them, between them and the Egyptians." },
+    "tablets": { "name": "Tables of Stone", "icon": "🪨", "ref": "Exod.31.18", "text": "Two tables of testimony, tables of stone, written with the finger of God, given to Moses on mount Sinai." }
+  },
+  "worlds": [
+    {
+      "id": 1, "name": "The Beginning", "icon": "🌅", "about": "From creation to the call of Abram.",
+      "scenes": [
+        {
+          "id": "w1-light", "title": "In the Beginning", "place": "The deep", "icon": "✨",
+          "story": [
+            "Your journey begins before anything else began. There is no land, no sun, only darkness over the face of the deep.",
+            "The Scroll Keeper hands you the first page. \"Every road in this land starts here,\" he says. \"Count carefully. The words themselves are the key.\""
+          ],
+          "read": ["Gen.1.1-5"],
+          "puzzle": { "type": "cipher", "prompt": "Each code is verse·word. Count the words in the verse to decode the message.", "message": "God divided the light from the darkness" }
+        },
+        {
+          "id": "w1-days", "title": "Six Days", "place": "The new creation", "icon": "🌍",
+          "story": [
+            "Light now shines, but the record of the days has been scattered by the wind. Seven tablets lie in the sand, out of order.",
+            "Read what God made on each day, then set the tablets back in their proper order."
+          ],
+          "read": ["Gen.1.3", "Gen.1.7-8", "Gen.1.11", "Gen.1.16", "Gen.1.21", "Gen.1.27", "Gen.2.2"],
+          "puzzle": { "type": "order", "prompt": "Put the works of creation in order, first to last.", "items": [
+            { "text": "Light", "ref": "Gen.1.3", "keyword": "Let there be light" },
+            { "text": "The firmament, called Heaven", "ref": "Gen.1.8", "keyword": "God called the firmament Heaven" },
+            { "text": "Grass, herbs and fruit trees", "ref": "Gen.1.11", "keyword": "grass" },
+            { "text": "Two great lights, and the stars", "ref": "Gen.1.16", "keyword": "two great lights" },
+            { "text": "Great whales and every winged fowl", "ref": "Gen.1.21", "keyword": "great whales" },
+            { "text": "Man, in the image of God", "ref": "Gen.1.27", "keyword": "in his own image" },
+            { "text": "God rested", "ref": "Gen.2.2", "keyword": "he rested" }
+          ] }
+        },
+        {
+          "id": "w1-garden", "title": "The Garden", "place": "Eastward in Eden", "icon": "🌳",
+          "story": [
+            "You reach a garden watered by a single river. Beyond the garden it parts into four heads, each flowing toward a different land.",
+            "A gatekeeper will open the way onward only to one who can name where each river goes."
+          ],
+          "read": ["Gen.2.8-14"],
+          "puzzle": { "type": "match", "prompt": "Match each river to the land the passage connects it with.", "left": "River", "right": "Land", "pairs": [
+            { "a": "Pison", "b": "Havilah", "ref": "Gen.2.11", "keyword": "Havilah" },
+            { "a": "Gihon", "b": "Ethiopia", "ref": "Gen.2.13", "keyword": "Ethiopia" },
+            { "a": "Hiddekel", "b": "Toward the east of Assyria", "ref": "Gen.2.14", "keyword": "toward the east of Assyria" },
+            { "a": "Euphrates", "b": "The fourth river", "ref": "Gen.2.14", "keyword": "the fourth river is Euphrates" }
+          ] }
+        },
+        {
+          "id": "w1-brothers", "title": "Two Brothers", "place": "The field", "icon": "🌾",
+          "story": [
+            "Outside the garden, two brothers bring offerings. One is accepted and one is not, and anger grows in the field.",
+            "A stone door stands in your way. Carved on it are the words the LORD spoke to Cain. One word is missing."
+          ],
+          "read": ["Gen.4.2-10"],
+          "puzzle": { "type": "lock", "prompt": "The voice of thy brother's _____ crieth unto me from the ground.", "answer": "BLOOD", "ref": "Gen.4.10" }
+        },
+        {
+          "id": "w1-flood", "title": "The Flood", "place": "The ark", "icon": "🌊",
+          "story": [
+            "Rain falls for forty days. Inside the ark you search Noah's log for the words of the building and the waiting.",
+            "Something else is written there too, if you look closely: the gift the dove brought back."
+          ],
+          "read": ["Gen.6.14-16", "Gen.7.12", "Gen.8.6-11"],
+          "puzzle": { "type": "grid", "prompt": "Find every listed word in the grid. Drag or tap the first and last letter.", "words": ["GOPHER", "PITCH", "WINDOW", "RAVEN", "DOVE", "RAIN"],
+            "secret": { "word": "OLIVE", "prompt": "Hidden treasure: one more word from Genesis 8:11 is hidden in the grid. Find it to keep it.", "artifact": "olive-leaf" } }
+        },
+        {
+          "id": "w1-babel", "title": "The Tower", "place": "The plain of Shinar", "icon": "🗼",
+          "story": [
+            "Everyone speaks one language and the people gather to build a tower whose top may reach unto heaven.",
+            "As you arrive, the builders' words tangle. Only the message hidden in the passage still makes sense."
+          ],
+          "read": ["Gen.11.1-9"],
+          "puzzle": { "type": "cipher", "prompt": "Each code is verse·word. Count the words in the verse to decode the message.", "message": "the LORD scattered them abroad upon the face of all the earth" }
+        }
+      ],
+      "boss": {
+        "id": "w1-boss", "title": "The Road to Canaan", "place": "Haran", "icon": "⚔️",
+        "story": [
+          "The LORD has called Abram: Get thee out of thy country. Before you may follow him into the next world, you must show that you know the road behind you.",
+          "Each wrong answer in this trial costs a life."
+        ],
+        "read": ["Gen.9.13", "Gen.12.1-4"],
+        "artifact": "ark",
+        "steps": [
+          { "type": "order", "prompt": "Put these in the order they happen in Genesis.", "items": [
+            { "text": "God creates the heaven and the earth", "ref": "Gen.1.1", "keyword": "created the heaven and the earth" },
+            { "text": "The LORD God plants a garden in Eden", "ref": "Gen.2.8", "keyword": "planted a garden" },
+            { "text": "Cain rises up against Abel", "ref": "Gen.4.8", "keyword": "Cain rose up against Abel" },
+            { "text": "Noah makes the ark", "ref": "Gen.6.22", "keyword": "Thus did Noah" },
+            { "text": "The tower is left unfinished at Babel", "ref": "Gen.11.8", "keyword": "left off to build the city" },
+            { "text": "Abram departs from Haran", "ref": "Gen.12.4", "keyword": "departed out of Haran" }
+          ] },
+          { "type": "match", "prompt": "Match each person to what the passage says of them.", "left": "Person", "right": "Deed", "pairs": [
+            { "a": "Adam", "b": "Gave names to all cattle", "ref": "Gen.2.20", "keyword": "Adam gave names to all cattle" },
+            { "a": "Abel", "b": "A keeper of sheep", "ref": "Gen.4.2", "keyword": "Abel was a keeper of sheep" },
+            { "a": "Cain", "b": "A tiller of the ground", "ref": "Gen.4.2", "keyword": "Cain was a tiller of the ground" },
+            { "a": "Noah", "b": "Found grace in the eyes of the LORD", "ref": "Gen.6.8", "keyword": "Noah found grace" }
+          ] },
+          { "type": "riddle", "prompt": "After the flood God set a sign in the cloud as a token of the covenant. What did he set there? (one word, as the KJV names it)", "answer": "BOW", "accept": ["RAINBOW", "A BOW", "MY BOW"], "ref": "Gen.9.13", "keyword": "bow in the cloud" },
+          { "type": "lock", "prompt": "Get thee out of thy _______, and from thy kindred, and from thy father's house.", "answer": "COUNTRY", "ref": "Gen.12.1" }
+        ]
+      }
+    },
+    {
+      "id": 2, "name": "The Patriarchs", "icon": "⛺", "about": "Abraham, Isaac, Jacob and Joseph.",
+      "scenes": [
+        {
+          "id": "w2-journey", "title": "The Long Road", "place": "From Ur to Egypt", "icon": "🐪",
+          "story": [
+            "You travel with Terah's family as they leave the city of the Chaldees. The road is long and the camp moves many times.",
+            "Your map has torn into pieces. Set the stops of the journey back in order."
+          ],
+          "read": ["Gen.11.31", "Gen.12.1", "Gen.12.4-5", "Gen.12.10"],
+          "puzzle": { "type": "order", "prompt": "Put the places of the journey in order.", "items": [
+            { "text": "Ur of the Chaldees", "ref": "Gen.11.31", "keyword": "Ur of the Chaldees" },
+            { "text": "Haran", "ref": "Gen.11.31", "keyword": "came unto Haran" },
+            { "text": "The land of Canaan", "ref": "Gen.12.5", "keyword": "into the land of Canaan they came" },
+            { "text": "Egypt, in the famine", "ref": "Gen.12.10", "keyword": "went down into Egypt" }
+          ] }
+        },
+        {
+          "id": "w2-stars", "title": "Count the Stars", "place": "Under the night sky", "icon": "🌌",
+          "story": [
+            "Abram has no child, and he is growing old. The LORD brings him outside under the open sky.",
+            "The stars seem to spell out a message. Count the words to read it."
+          ],
+          "read": ["Gen.15.1-6"],
+          "puzzle": { "type": "cipher", "prompt": "Each code is verse·word. Count the words in the verse to decode the message.", "message": "Look now toward heaven and tell the stars" }
+        },
+        {
+          "id": "w2-mountain", "title": "The Mountain", "place": "The land of Moriah", "icon": "⛰️",
+          "story": [
+            "Abraham and Isaac climb the mountain with wood and fire, but no lamb. Isaac asks where the lamb is.",
+            "At the top an altar is sealed by a lock of letters. Abraham's answer is the key."
+          ],
+          "read": ["Gen.22.1-2", "Gen.22.6-8", "Gen.22.13"],
+          "puzzle": { "type": "lock", "prompt": "My son, God will provide himself a ____ for a burnt offering.", "answer": "LAMB", "ref": "Gen.22.8" }
+        },
+        {
+          "id": "w2-twins", "title": "Two Nations", "place": "Isaac's tents", "icon": "🏹",
+          "story": [
+            "Twins have grown up in Isaac's household and they could hardly be more different. One day a bowl of red pottage changes everything.",
+            "To be welcomed into the tent, show you know who is who."
+          ],
+          "read": ["Gen.25.27-34"],
+          "puzzle": { "type": "match", "prompt": "Match each person to what the passage says.", "left": "Person", "right": "The passage says", "pairs": [
+            { "a": "Esau", "b": "A cunning hunter, a man of the field", "ref": "Gen.25.27", "keyword": "Esau was a cunning hunter" },
+            { "a": "Jacob", "b": "A plain man, dwelling in tents", "ref": "Gen.25.27", "keyword": "Jacob was a plain man" },
+            { "a": "Isaac", "b": "Loved Esau, because he did eat of his venison", "ref": "Gen.25.28", "keyword": "Isaac loved Esau" },
+            { "a": "Rebekah", "b": "Loved Jacob", "ref": "Gen.25.28", "keyword": "Rebekah loved Jacob" }
+          ] }
+        },
+        {
+          "id": "w2-dreams", "title": "The Dreamer", "place": "The fields of Shechem", "icon": "🌙",
+          "story": [
+            "Joseph tells his brothers his dreams, and they hate him all the more. Out in the field, they plot against him.",
+            "The story is written in the grid below. Something precious Joseph once wore is hidden there too."
+          ],
+          "read": ["Gen.37.3", "Gen.37.7", "Gen.37.9", "Gen.37.19-20", "Gen.37.28"],
+          "puzzle": { "type": "grid", "prompt": "Find every listed word in the grid. Drag or tap the first and last letter.", "words": ["SHEAVES", "SUN", "MOON", "STARS", "DREAMER", "SILVER"],
+            "secret": { "word": "COLOURS", "prompt": "Hidden treasure: a word from Genesis 37:3 is hidden in the grid. Find it to keep it.", "artifact": "coat" } }
+        },
+        {
+          "id": "w2-egypt", "title": "Ruler of Egypt", "place": "Pharaoh's court", "icon": "🏛️",
+          "story": [
+            "Joseph, once a slave and a prisoner, stands before Pharaoh and explains the king's dreams.",
+            "The court scribe will only let you pass if you can answer his riddle."
+          ],
+          "read": ["Gen.41.29-30", "Gen.41.41", "Gen.45.4-5"],
+          "puzzle": { "type": "riddle", "prompt": "How many years of great plenty came before the years of famine? (write the number as a word)", "answer": "SEVEN", "accept": ["7"], "ref": "Gen.41.29", "keyword": "seven years of great plenty" }
+        }
+      ],
+      "boss": {
+        "id": "w2-boss", "title": "Famine in the Land", "place": "Egypt", "icon": "⚔️",
+        "story": [
+          "Jacob's family goes down into Egypt to escape the famine, and the patriarchs' story closes. Prove what you have learned before the next road opens.",
+          "Each wrong answer in this trial costs a life."
+        ],
+        "read": ["Gen.32.28", "Gen.46.6"],
+        "artifact": "silver-cup",
+        "steps": [
+          { "type": "order", "prompt": "Put these in the order they happen in Genesis.", "items": [
+            { "text": "Abram goes into the land of Canaan", "ref": "Gen.12.5", "keyword": "into the land of Canaan they came" },
+            { "text": "Isaac is born", "ref": "Gen.21.3", "keyword": "called the name of his son that was born unto him, whom Sarah bare to him, Isaac" },
+            { "text": "Esau sells his birthright", "ref": "Gen.25.33", "keyword": "sold his birthright" },
+            { "text": "Joseph is sold to the Ishmeelites", "ref": "Gen.37.28", "keyword": "sold Joseph" },
+            { "text": "Joseph is set over all the land of Egypt", "ref": "Gen.41.41", "keyword": "over all the land of Egypt" },
+            { "text": "Jacob and his family come into Egypt", "ref": "Gen.46.6", "keyword": "came into Egypt" }
+          ] },
+          { "type": "match", "prompt": "Match each son to his mother.", "left": "Son", "right": "Mother", "pairs": [
+            { "a": "Ishmael", "b": "Hagar", "ref": "Gen.16.15", "keyword": "Hagar bare Abram a son" },
+            { "a": "Isaac", "b": "Sarah", "ref": "Gen.21.3", "keyword": "whom Sarah bare to him" },
+            { "a": "Reuben", "b": "Leah", "ref": "Gen.29.32", "keyword": "Leah conceived" },
+            { "a": "Joseph", "b": "Rachel", "ref": "Gen.30.25", "keyword": "when Rachel had born Joseph" }
+          ] },
+          { "type": "lock", "prompt": "Thy name shall be called no more Jacob, but ______.", "answer": "ISRAEL", "ref": "Gen.32.28" },
+          { "type": "riddle", "prompt": "For how many pieces of silver did Joseph's brothers sell him? (write the number as a word)", "answer": "TWENTY", "accept": ["20"], "ref": "Gen.37.28", "keyword": "twenty pieces of silver" }
+        ]
+      }
+    },
+    {
+      "id": 3, "name": "The Exodus", "icon": "🔥", "about": "Moses, the plagues, the sea and Sinai.",
+      "scenes": [
+        {
+          "id": "w3-bush", "title": "The Burning Bush", "place": "Horeb, the mountain of God", "icon": "🔥",
+          "story": [
+            "Moses is keeping his father-in-law's flock when he sees a bush that burns but is not consumed. He turns aside to look.",
+            "A voice calls from the bush. Count the words of the passage to hear the command."
+          ],
+          "read": ["Exod.3.1-6"],
+          "puzzle": { "type": "cipher", "prompt": "Each code is verse·word. Count the words in the verse to decode the message.", "message": "put off thy shoes from off thy feet" }
+        },
+        {
+          "id": "w3-plagues", "title": "The Plagues", "place": "The land of Egypt", "icon": "🐸",
+          "story": [
+            "Pharaoh will not let the people go. One after another, signs fall upon Egypt.",
+            "The court records have been mixed up. Put the plagues back in the order they came. After each try you will learn how many are already in the right place."
+          ],
+          "read": ["Exod.7.20", "Exod.8.6", "Exod.8.17", "Exod.8.24", "Exod.9.6", "Exod.9.10", "Exod.9.23", "Exod.10.13", "Exod.10.22", "Exod.12.29"],
+          "puzzle": { "type": "order", "prompt": "Put the plagues in the order they came.", "items": [
+            { "text": "Waters turned to blood", "ref": "Exod.7.20", "keyword": "turned to blood" },
+            { "text": "Frogs", "ref": "Exod.8.6", "keyword": "frogs" },
+            { "text": "Lice", "ref": "Exod.8.17", "keyword": "lice" },
+            { "text": "Swarms of flies", "ref": "Exod.8.24", "keyword": "swarm of flies" },
+            { "text": "Cattle of Egypt died", "ref": "Exod.9.6", "keyword": "all the cattle of Egypt died" },
+            { "text": "Boils", "ref": "Exod.9.10", "keyword": "boil" },
+            { "text": "Hail and fire", "ref": "Exod.9.23", "keyword": "hail" },
+            { "text": "Locusts", "ref": "Exod.10.13", "keyword": "locusts" },
+            { "text": "Thick darkness", "ref": "Exod.10.22", "keyword": "thick darkness" },
+            { "text": "The firstborn smitten", "ref": "Exod.12.29", "keyword": "smote all the firstborn" }
+          ] }
+        },
+        {
+          "id": "w3-passover", "title": "The Night of Passover", "place": "A house in Goshen", "icon": "🚪",
+          "story": [
+            "Each household takes a lamb without blemish. Its blood is struck on the side posts and the upper door post.",
+            "The door of this house is locked from inside. The name of this night will open it."
+          ],
+          "read": ["Exod.12.3", "Exod.12.5", "Exod.12.7", "Exod.12.11-13"],
+          "puzzle": { "type": "lock", "prompt": "Ye shall eat it in haste: it is the LORD'S ________.", "answer": "PASSOVER", "ref": "Exod.12.11" }
+        },
+        {
+          "id": "w3-sea", "title": "The Sea", "place": "The shore of the sea", "icon": "🌊",
+          "story": [
+            "Pharaoh's chariots are behind, the sea is ahead. Moses lifts up his rod.",
+            "Find the words of that night in the grid. Something that stood between Israel and Egypt is hidden there too."
+          ],
+          "read": ["Exod.14.16", "Exod.14.19", "Exod.14.21-22", "Exod.14.27"],
+          "puzzle": { "type": "grid", "prompt": "Find every listed word in the grid. Drag or tap the first and last letter.", "words": ["ROD", "SEA", "WIND", "DRY", "WALL", "WATERS"],
+            "secret": { "word": "PILLAR", "prompt": "Hidden treasure: a word from Exodus 14:19 is hidden in the grid. Find it to keep it.", "artifact": "pillar" } }
+        },
+        {
+          "id": "w3-manna", "title": "Bread from Heaven", "place": "The wilderness of Sin", "icon": "🍞",
+          "story": [
+            "The people are hungry in the wilderness. In the morning, a small round thing lies on the ground like hoar frost.",
+            "An old woman at the camp asks you a riddle before she will share her portion."
+          ],
+          "read": ["Exod.16.4", "Exod.16.14-15", "Exod.16.31"],
+          "puzzle": { "type": "riddle", "prompt": "It was like coriander seed, white, and the taste of it was like wafers made with honey. What did the house of Israel call it?", "answer": "MANNA", "accept": [], "ref": "Exod.16.31", "keyword": "Manna" }
+        },
+        {
+          "id": "w3-law", "title": "The Ten Words", "place": "Mount Sinai", "icon": "📜",
+          "story": [
+            "Thunder and lightning cover the mountain. God speaks all these words.",
+            "The commandments have been broken into halves. Join each beginning to its ending."
+          ],
+          "read": ["Exod.20.3-4", "Exod.20.7-8", "Exod.20.12-17"],
+          "puzzle": { "type": "match", "prompt": "Match each beginning to its ending.", "left": "Beginning", "right": "Ending", "pairs": [
+            { "a": "Thou shalt have no other gods", "b": "before me", "ref": "Exod.20.3", "keyword": "no other gods before me" },
+            { "a": "Remember the sabbath day,", "b": "to keep it holy", "ref": "Exod.20.8", "keyword": "Remember the sabbath day, to keep it holy" },
+            { "a": "Honour thy father", "b": "and thy mother", "ref": "Exod.20.12", "keyword": "Honour thy father and thy mother" },
+            { "a": "Thou shalt not bear false witness", "b": "against thy neighbour", "ref": "Exod.20.16", "keyword": "false witness against thy neighbour" },
+            { "a": "Thou shalt not take the name of the LORD thy God", "b": "in vain", "ref": "Exod.20.7", "keyword": "in vain" }
+          ] }
+        }
+      ],
+      "boss": {
+        "id": "w3-boss", "title": "The Mountain of God", "place": "Mount Sinai", "icon": "⚔️",
+        "story": [
+          "Moses goes up into the mount to receive the tables of stone. Before the road to the Promised Land opens, face the last trial of the Exodus.",
+          "Each wrong answer in this trial costs a life."
+        ],
+        "read": ["Exod.19.20", "Exod.20.11"],
+        "artifact": "tablets",
+        "steps": [
+          { "type": "order", "prompt": "Put these in the order they happen in Exodus.", "items": [
+            { "text": "The bush burns and is not consumed", "ref": "Exod.3.2", "keyword": "the bush was not consumed" },
+            { "text": "The waters of the river turn to blood", "ref": "Exod.7.20", "keyword": "turned to blood" },
+            { "text": "The LORD'S passover is kept", "ref": "Exod.12.11", "keyword": "passover" },
+            { "text": "The waters are divided", "ref": "Exod.14.21", "keyword": "the waters were divided" },
+            { "text": "Manna on the ground", "ref": "Exod.16.15", "keyword": "It is manna" },
+            { "text": "God speaks all these words", "ref": "Exod.20.1", "keyword": "God spake all these words" }
+          ] },
+          { "type": "match", "prompt": "Match each person to what the passage says.", "left": "Person", "right": "The passage says", "pairs": [
+            { "a": "Jethro", "b": "The priest of Midian", "ref": "Exod.3.1", "keyword": "Jethro his father in law, the priest of Midian" },
+            { "a": "Aaron", "b": "Shall be thy spokesman unto the people", "ref": "Exod.4.16", "keyword": "he shall be thy spokesman" },
+            { "a": "Miriam", "b": "Took a timbrel in her hand", "ref": "Exod.15.20", "keyword": "took a timbrel in her hand" },
+            { "a": "Pharaoh", "b": "His heart was hardened", "ref": "Exod.7.13", "keyword": "Pharaoh's heart" }
+          ] },
+          { "type": "lock", "prompt": "And the LORD came down upon mount _____, on the top of the mount.", "answer": "SINAI", "ref": "Exod.19.20" },
+          { "type": "riddle", "prompt": "In how many days did the LORD make heaven and earth, according to the fourth commandment? (write the number as a word)", "answer": "SIX", "accept": ["6"], "ref": "Exod.20.11", "keyword": "in six days the LORD made heaven and earth" }
+        ]
+      }
+    },
+    { "id": 4, "name": "The Promised Land", "icon": "🏰", "about": "Joshua, Jericho, the judges, Ruth and Samuel.", "soon": true },
+    { "id": 5, "name": "Kings and Kingdoms", "icon": "👑", "about": "Saul, David, Solomon, Elijah and the exile.", "soon": true },
+    { "id": 6, "name": "The Prophets", "icon": "📯", "about": "Isaiah, Jeremiah, Ezekiel, Daniel and the minor prophets.", "soon": true },
+    { "id": 7, "name": "The Life of Jesus", "icon": "✝️", "about": "Birth, baptism, disciples, miracles, parables, cross and resurrection.", "soon": true },
+    { "id": 8, "name": "The Early Church", "icon": "⛵", "about": "Pentecost, Peter, Paul and the missionary journeys.", "soon": true },
+    { "id": 9, "name": "Revelation", "icon": "🌟", "about": "John's visions and the seven churches.", "soon": true }
+  ]
+}

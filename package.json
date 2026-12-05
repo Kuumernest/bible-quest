@@ -1,0 +1,21 @@
+{
+  "name": "bible-quest",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Bible Quest learning game and King James Bible reader with verified links from each English word to the Hebrew, Aramaic or Greek behind it.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "start": "node scripts/serve.mjs",
+    "build:data": "node scripts/build-data.mjs",
+    "build:quest": "node scripts/build-quest.mjs",
+    "dev:quest": "npx wrangler pages dev public --d1 DB --port 8788 --binding ALLOW_TEST_CLOCK=1 --binding ADMIN_EMAILS=admin@example.com",
+    "test:api": "node tests/api_test.mjs http://localhost:8788",
+    "test:quest-ui": "python3 tests/quest_ui_test.py http://localhost:8788/",
+    "check": "node scripts/check.mjs",
+    "test:ui": "python3 tests/ui_test.py http://localhost:3000/"
+  }
+}
