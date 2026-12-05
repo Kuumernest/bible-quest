@@ -1,0 +1,291 @@
+/* Bible Quest look: lamplight on the road at night.
+   Lapis night sky, lamp gold for light and reward, Jordan turquoise for right,
+   pomegranate for wrong and lives, parchment for story. Applies to game pages only
+   (body.questing); the Bible reader keeps its own look. */
+
+@font-face { font-family: 'Alegreya'; src: url('fonts/alegreya-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Alegreya'; src: url('fonts/alegreya-latin-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Alegreya'; src: url('fonts/alegreya-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Alegreya'; src: url('fonts/alegreya-latin-800-normal.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+@font-face { font-family: 'Alegreya Sans'; src: url('fonts/alegreya-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Alegreya Sans'; src: url('fonts/alegreya-sans-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Alegreya Sans'; src: url('fonts/alegreya-sans-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Alegreya Sans'; src: url('fonts/alegreya-sans-latin-800-normal.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+
+body.questing {
+  --q-night: #13213f;
+  --q-night-2: #1b2e55;
+  --q-surface: #213763;
+  --q-surface-2: #2b4474;
+  --q-line: #3d5789;
+  --q-ivory: #f3e9d2;
+  --q-dim: #b3bdd4;
+  --q-gold: #e9b949;
+  --q-gold-deep: #a97b22;
+  --q-jordan: #3fb8af;
+  --q-pom: #e0566b;
+  --q-parch: #f1e4c3;
+  --q-ink: #3a2911;
+  --q-serif: 'Alegreya', Georgia, serif;
+  --q-sans: 'Alegreya Sans', system-ui, sans-serif;
+  /* the shared variables the game screens already use */
+  --bg: var(--q-night); --card: var(--q-surface); --subtle: var(--q-surface-2); --border: var(--q-line);
+  --text: var(--q-ivory); --muted: var(--q-dim); --accent: var(--q-gold); --accent-soft: rgba(233, 185, 73, 0.16);
+  --error: #ff8a9a; --warn: #f6d58a; --warn-bg: rgba(233, 185, 73, 0.14);
+  --parch: var(--q-parch); --parch-edge: #c9ad73; --ink: var(--q-ink); --gold: var(--q-gold);
+  background:
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 72% 9%, rgba(255, 255, 255, 0.5), transparent 60%),
+    radial-gradient(1.5px 1.5px at 38% 44%, rgba(255, 240, 200, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 88% 62%, rgba(255, 255, 255, 0.5), transparent 60%),
+    radial-gradient(1px 1px at 22% 78%, rgba(255, 255, 255, 0.4), transparent 60%),
+    radial-gradient(ellipse at 50% -10%, #2a4680 0%, transparent 55%),
+    linear-gradient(180deg, var(--q-night-2), var(--q-night) 60%) fixed;
+  background-color: var(--q-night);
+  color: var(--q-ivory);
+  font-family: var(--q-sans);
+}
+body.questing .topbar { background: rgba(19, 33, 63, 0.92); border-bottom-color: var(--q-line); backdrop-filter: blur(6px); }
+body.questing .brand { color: var(--q-gold); font-family: var(--q-serif); font-weight: 800; letter-spacing: 0.01em; }
+body.questing .topbar input[type=search] { background: var(--q-night); color: var(--q-ivory); border-color: var(--q-line); }
+body.questing .icon-btn { background: var(--q-surface); color: var(--q-ivory); border-color: var(--q-line); }
+body.questing .footer { background: transparent; color: var(--q-dim); border-top-color: var(--q-line); }
+body.questing .footer a { color: var(--q-gold); }
+body.questing a { color: var(--q-gold); }
+body.questing input, body.questing select, body.questing textarea { background: var(--q-night); color: var(--q-ivory); border: 1px solid var(--q-line); border-radius: 10px; padding: 0.55rem 0.75rem; font: inherit; }
+body.questing input:focus-visible, body.questing select:focus-visible, body.questing textarea:focus-visible { outline: 2px solid var(--q-gold); outline-offset: 1px; }
+body.questing :focus-visible { outline: 2px solid var(--q-gold); outline-offset: 2px; }
+
+/* Navigation */
+body.questing .questnav { background: rgba(19, 33, 63, 0.94); border-color: var(--q-line); }
+body.questing .questnav a { color: var(--q-dim); font-family: var(--q-sans); font-weight: 500; }
+body.questing .questnav a:hover { background: var(--q-surface); color: var(--q-ivory); }
+body.questing .questnav a[aria-current="page"] { background: rgba(233, 185, 73, 0.16); color: var(--q-gold); }
+
+/* Type */
+body.questing .quest h1 { font-family: var(--q-serif); font-weight: 800; font-size: clamp(1.7rem, 4.5vw, 2.3rem); line-height: 1.1; color: var(--q-ivory); }
+body.questing .quest h2 { font-family: var(--q-serif); font-weight: 700; font-size: 1.3rem; color: var(--q-ivory); }
+body.questing .small { font-size: 0.9rem; }
+body.questing .muted { color: var(--q-dim); }
+
+/* Surfaces: one radius for panels, a tighter one for controls */
+body.questing .card { background: var(--q-surface); border: 1px solid var(--q-line); border-radius: 18px; box-shadow: 0 10px 30px rgba(5, 10, 25, 0.35); }
+
+/* Buttons that press down */
+body.questing .btn {
+  font-family: var(--q-sans); font-weight: 700; font-size: 1rem;
+  background: var(--q-surface-2); color: var(--q-ivory); border: 1px solid var(--q-line);
+  border-radius: 12px; padding: 0.6rem 1.05rem; box-shadow: 0 3px 0 #0d1830; transition: transform 0.06s, box-shadow 0.06s;
+}
+body.questing .btn:hover:not(:disabled) { border-color: var(--q-gold); }
+body.questing .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #0d1830; }
+body.questing .btn-primary { background: linear-gradient(180deg, #f3c862, var(--q-gold)); color: #2a1e05; border-color: #f6d27a; box-shadow: 0 3px 0 var(--q-gold-deep); }
+body.questing .btn-primary:active:not(:disabled) { box-shadow: 0 1px 0 var(--q-gold-deep); }
+body.questing a.btn-primary { color: #2a1e05; }
+body.questing .btn:disabled { opacity: 0.45; }
+body.questing .btn-link { color: var(--q-gold); background: none; border: 0; }
+
+/* Status bar: lives, coins, XP, rank, streak */
+body.questing .stat { background: rgba(10, 18, 38, 0.55); border-color: var(--q-line); color: var(--q-ivory); font-weight: 500; }
+body.questing .heart { color: #4a5c84; }
+body.questing .heart.on { color: var(--q-pom); text-shadow: 0 0 8px rgba(224, 86, 107, 0.45); }
+body.questing .bar { background: rgba(10, 18, 38, 0.6); height: 0.55rem; }
+body.questing .bar > span { background: linear-gradient(90deg, var(--q-gold-deep), var(--q-gold)); }
+body.questing .banner-soft { background: rgba(233, 185, 73, 0.14); color: var(--q-ivory); border: 1px solid rgba(233, 185, 73, 0.35); }
+
+/* Home: the adventure invitation is the hero */
+body.questing .adventure-card {
+  position: relative; overflow: hidden; color: var(--q-ivory); border: 1px solid #5a6fa0; border-radius: 22px; padding: 1.4rem 1.5rem;
+  background: radial-gradient(circle at 85% 20%, rgba(233, 185, 73, 0.35), transparent 40%), linear-gradient(135deg, #2c4a86, #1a2c52);
+  box-shadow: 0 14px 40px rgba(5, 10, 25, 0.45);
+}
+body.questing .adventure-card strong { font-family: var(--q-serif); font-size: 1.55rem; font-weight: 800; }
+body.questing .adventure-card .btn { pointer-events: none; }
+body.questing .mode-card { background: var(--q-surface); border-color: var(--q-line); border-radius: 16px; color: var(--q-ivory); }
+body.questing .mode-card strong { font-family: var(--q-serif); font-size: 1.12rem; }
+body.questing .mode-card:hover { border-color: var(--q-gold); transform: none; }
+body.questing .mode-icon { width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border-radius: 50%; background: rgba(233, 185, 73, 0.14); font-size: 1.35rem; }
+body.questing .welcome h1 { font-size: clamp(2.4rem, 8vw, 3.4rem); color: var(--q-gold); }
+body.questing .lead { font-family: var(--q-serif); font-size: 1.25rem; color: var(--q-ivory); }
+
+/* Story parchment and the passage */
+body.questing .parchment, body.questing .story { background: var(--q-parch); color: var(--q-ink); border: 1px solid #d9c18c; border-radius: 6px 6px 18px 18px;
+  box-shadow: inset 0 0 50px rgba(150, 105, 30, 0.22), 0 10px 26px rgba(5, 10, 25, 0.4); }
+body.questing .story p { font-family: var(--q-serif); font-size: 1.15rem; line-height: 1.6; color: var(--q-ink); }
+body.questing .parchment h2 { color: var(--q-ink) !important; }
+body.questing .parchment .muted { color: #6d5a3a; }
+body.questing .parchment a { color: #7a4f00; }
+body.questing .scroll { background: rgba(10, 18, 38, 0.55); border: 1px solid var(--q-line); border-left: 4px solid var(--q-gold); border-radius: 14px; }
+body.questing .scroll h2 { font-family: var(--q-sans); font-size: 0.95rem; color: var(--q-gold) !important; font-weight: 700; }
+body.questing .scroll-verse, body.questing .verse-q { font-family: var(--q-serif); font-size: 1.15rem; line-height: 1.65; color: var(--q-ivory); }
+body.questing .verse-q { background: rgba(10, 18, 38, 0.5); border-left-color: var(--q-gold); }
+body.questing .vref { color: var(--q-gold); font-family: var(--q-sans); }
+body.questing .nw sup { color: var(--q-gold); }
+
+/* Quiz answers */
+body.questing .qtext { font-family: var(--q-serif); font-size: 1.3rem !important; line-height: 1.3; }
+body.questing .answer { background: var(--q-surface-2); color: var(--q-ivory); border: 1px solid var(--q-line); border-radius: 14px; box-shadow: 0 3px 0 #0d1830; font-family: var(--q-sans); font-size: 1.05rem; }
+body.questing .answer:hover:not(:disabled) { border-color: var(--q-gold); }
+body.questing .answer-letter { background: transparent; border: 2px solid var(--q-gold); color: var(--q-gold); }
+body.questing .answer.right { background: rgba(63, 184, 175, 0.2); border-color: var(--q-jordan); }
+body.questing .answer.right .answer-letter { background: var(--q-jordan); border-color: var(--q-jordan); color: #08201e; }
+body.questing .answer.wrong { background: rgba(224, 86, 107, 0.18); border-color: var(--q-pom); }
+body.questing .answer.wrong .answer-letter { background: var(--q-pom); border-color: var(--q-pom); color: #2a0710; }
+body.questing .feedback.ok { background: rgba(63, 184, 175, 0.14); border: 1px solid rgba(63, 184, 175, 0.4); }
+body.questing .feedback.no { background: rgba(224, 86, 107, 0.12); border: 1px solid rgba(224, 86, 107, 0.4); }
+body.questing .timer { background: rgba(10, 18, 38, 0.6); }
+body.questing .timer > span { background: linear-gradient(90deg, var(--q-pom), var(--q-gold)); }
+body.questing .hint-text { background: rgba(233, 185, 73, 0.14); color: #f6d58a; }
+body.questing .hints { border-top-color: var(--q-line); }
+
+/* Puzzles */
+body.questing .puzzle-status.ok { color: var(--q-jordan); }
+body.questing .puzzle-status.no { color: #ff8a9a; }
+body.questing .slot { background: var(--q-parch); color: var(--q-ink); border-color: #c9ad73; font-family: var(--q-serif); border-radius: 8px; }
+body.questing .slot.fixed { background: #f3cd74; }
+body.questing .tile { background: var(--q-surface-2); color: var(--q-ivory); border-color: var(--q-line); border-radius: 10px; box-shadow: 0 3px 0 #0d1830; font-family: var(--q-serif); }
+body.questing .tile:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #0d1830; }
+body.questing .code-chip { background: rgba(233, 185, 73, 0.12); color: var(--q-gold); border-color: rgba(233, 185, 73, 0.45); font-family: var(--q-sans); font-weight: 700; }
+body.questing .code-chip.solved { background: rgba(63, 184, 175, 0.18); color: #9fe6df; border-color: var(--q-jordan); }
+body.questing .order-item { background: var(--q-surface-2); border-color: var(--q-line); border-radius: 12px; }
+body.questing .order-item.fixed { background: rgba(233, 185, 73, 0.18); color: var(--q-ivory); }
+body.questing .order-n { background: transparent; border: 2px solid var(--q-gold); color: var(--q-gold); }
+body.questing .match-item { background: var(--q-surface-2); color: var(--q-ivory); border-color: var(--q-line); border-radius: 12px; }
+body.questing .match-item.picked { border-color: var(--q-gold); box-shadow: 0 0 0 3px rgba(233, 185, 73, 0.3); }
+body.questing .match-item.paired { background: rgba(233, 185, 73, 0.14); }
+body.questing .badge-n { background: var(--q-gold); color: #2a1e05; }
+body.questing .cell { background: var(--q-parch); color: var(--q-ink); border-color: #cdb47c; font-family: var(--q-serif); border-radius: 6px; }
+body.questing .cell.found { background: #9fe0d8; }
+body.questing .cell.secret { background: #f3cd74; }
+body.questing .cell.start { outline-color: var(--q-pom); }
+body.questing .word-list { font-family: var(--q-serif); }
+body.questing .secret-word { color: var(--q-gold); }
+body.questing .puzzle.complete { background: radial-gradient(circle at 50% 0%, rgba(233, 185, 73, 0.3), transparent 60%), var(--q-surface); }
+body.questing .stars { color: var(--q-gold); text-shadow: 0 0 12px rgba(233, 185, 73, 0.6); }
+body.questing .artifact-reveal { background: var(--q-parch); color: var(--q-ink); }
+
+/* The map: night sky, a golden road between lamp-lit places */
+body.questing .map-sky {
+  position: relative; border-radius: 22px; padding: 1.3rem 1.2rem 1.6rem; overflow: hidden; border: 1px solid #4a6296;
+  background:
+    radial-gradient(1px 1px at 8% 12%, #fff, transparent 60%), radial-gradient(1px 1px at 30% 6%, #fff, transparent 60%),
+    radial-gradient(1.5px 1.5px at 58% 16%, #ffe9b0, transparent 60%), radial-gradient(1px 1px at 82% 9%, #fff, transparent 60%),
+    radial-gradient(1px 1px at 92% 38%, #fff, transparent 60%), radial-gradient(1px 1px at 4% 55%, #fff, transparent 60%),
+    radial-gradient(1.5px 1.5px at 70% 70%, #ffe9b0, transparent 60%), radial-gradient(1px 1px at 18% 88%, #fff, transparent 60%),
+    radial-gradient(ellipse at 80% 0%, rgba(233, 185, 73, 0.18), transparent 45%),
+    linear-gradient(180deg, #1d3463, #142447);
+  box-shadow: 0 16px 44px rgba(5, 10, 25, 0.5);
+}
+body.questing .map-sky h2 { font-family: var(--q-serif); font-size: 1.6rem; color: var(--q-ivory); margin: 0; }
+body.questing .map-sky > p { margin: 0.2rem 0 0; color: var(--q-dim); }
+body.questing .trail { position: relative; margin-top: 1.2rem; }
+body.questing .road { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+body.questing .road path { fill: none; stroke-linecap: round; }
+body.questing .road .road-base { stroke: rgba(233, 185, 73, 0.22); stroke-width: 6; stroke-dasharray: 2 12; }
+body.questing .road .road-lit { stroke: var(--q-gold); stroke-width: 3.5; filter: drop-shadow(0 0 5px rgba(233, 185, 73, 0.8)); }
+body.questing .stop { padding: 0.55rem 0; }
+body.questing .stop:not(:last-child)::after { display: none; }
+body.questing .stop-btn { color: var(--q-ivory); position: relative; z-index: 1; }
+body.questing .stop-dot { background: #1a2b52; border: 3px solid #4f659a; box-shadow: 0 0 0 4px rgba(10, 18, 38, 0.6); }
+body.questing .stop.open .stop-dot { border-color: var(--q-gold); background: radial-gradient(circle, #fff3c4 0%, #f3c862 45%, #b8862b 100%); box-shadow: 0 0 0 4px rgba(10, 18, 38, 0.6), 0 0 22px rgba(233, 185, 73, 0.75); animation: lamp 2.4s ease-in-out infinite; }
+body.questing .stop.done .stop-dot { border-color: var(--q-gold); background: #2d4a7d; }
+body.questing .stop.boss .stop-dot { border-color: var(--q-pom); }
+body.questing .stop.boss.open .stop-dot { border-color: var(--q-pom); }
+body.questing .stop-label strong { font-family: var(--q-serif); font-size: 1.12rem; }
+body.questing .stop-label .muted { color: var(--q-dim); }
+body.questing .stop.locked { opacity: 0.6; }
+@keyframes lamp { 0%, 100% { box-shadow: 0 0 0 4px rgba(10, 18, 38, 0.6), 0 0 14px rgba(233, 185, 73, 0.5); } 50% { box-shadow: 0 0 0 4px rgba(10, 18, 38, 0.6), 0 0 28px rgba(233, 185, 73, 0.95); } }
+@media (prefers-reduced-motion: reduce) { body.questing .stop.open .stop-dot { animation: none; } }
+body.questing .world-tab { background: rgba(10, 18, 38, 0.55); border-color: var(--q-line); color: var(--q-dim); font-family: var(--q-sans); font-weight: 500; }
+body.questing .world-tab.current { background: rgba(233, 185, 73, 0.16); color: var(--q-gold); border-color: var(--q-gold); }
+body.questing .satchel .artifact { background: var(--q-parch); color: var(--q-ink); border-color: #c9ad73; }
+body.questing .satchel .artifact.empty { background: rgba(10, 18, 38, 0.45); border: 1px dashed var(--q-line); color: var(--q-dim); }
+body.questing .artifact a { color: #7a4f00; }
+
+/* Profile, rewards, admin */
+body.questing .badge { border-color: var(--q-line); background: rgba(10, 18, 38, 0.4); }
+body.questing .badge.earned { border-color: var(--q-gold); background: rgba(233, 185, 73, 0.12); }
+body.questing .tile { color: var(--q-ivory); }
+body.questing .tiles .tile { background: var(--q-surface); border-color: var(--q-line); box-shadow: none; font-family: var(--q-sans); }
+body.questing .admin-table th, body.questing .admin-table td { border-bottom-color: var(--q-line); }
+body.questing .pill { background: rgba(10, 18, 38, 0.5); border-color: var(--q-line); color: var(--q-ivory); }
+body.questing .pill.published { background: rgba(63, 184, 175, 0.2); }
+body.questing .pill.review { background: rgba(233, 185, 73, 0.18); color: var(--q-gold); }
+body.questing .right-text { color: var(--q-jordan); }
+body.questing .study-tabs { border-bottom-color: var(--q-line); }
+body.questing .tab-link { color: var(--q-dim); }
+body.questing .tab-link[aria-selected="true"] { color: var(--q-gold); border-bottom-color: var(--q-gold); }
+body.questing .error-box { background: rgba(224, 86, 107, 0.14); border: 1px solid rgba(224, 86, 107, 0.45); color: var(--q-ivory); border-radius: 14px; padding: 0.9rem 1rem; }
+
+/* Dialogs and toasts appear outside the quest page */
+body.questing .dialog { background: var(--q-surface); color: var(--q-ivory); border: 1px solid var(--q-line); border-radius: 18px; font-family: var(--q-sans); }
+body.questing .dialog h2 { font-family: var(--q-serif); }
+body.questing .code { background: var(--q-night); color: var(--q-gold); }
+body.questing #toast { background: var(--q-parch); color: var(--q-ink); font-family: var(--q-sans); font-weight: 500; }
+
+/* Phones: game pages get the room; Bible search stays on the Bible pages */
+@media (max-width: 899px) {
+  body.questing #searchForm { display: none; }
+  body.questing .topbar { flex-wrap: nowrap; }
+  body.questing .brand-text { display: inline !important; }
+  body.questing .satchel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.questing .quest h1 { font-size: 1.75rem; }
+  body.questing .map-sky { padding: 1.1rem 0.9rem 1.3rem; }
+}
+
+/* Narration and secret levels */
+body.questing .world-intro p { font-family: var(--q-serif); font-style: italic; font-size: 1.08rem; line-height: 1.6; color: #e6dcc4; margin: 0.5rem 0 0; max-width: 62ch; }
+body.questing .map-sky .quick { margin-top: 0.8rem; }
+body.questing .map-sky .check { color: var(--q-dim); }
+body.questing .story-tools { display: flex; justify-content: flex-end; margin-bottom: 0.3rem; }
+body.questing .story .listen-btn { background: #3a2911; color: var(--q-parch); border-color: #5a4320; box-shadow: 0 3px 0 #1f160a; }
+body.questing .prologue p { font-style: italic; color: #5e4a2a; }
+body.questing .prologue { border-bottom: 1px solid #d3bb87; margin-bottom: 0.7rem; padding-bottom: 0.3rem; }
+body.questing .stop.secret .stop-dot { border-style: dashed; border-color: #b9a4f0; color: #d9ccff; font-size: 1.6rem; }
+body.questing .stop.secret.open .stop-dot { background: radial-gradient(circle, #f1ebff 0%, #b9a4f0 50%, #6d58b0 100%); border-style: solid; box-shadow: 0 0 22px rgba(185, 164, 240, 0.8); animation: none; }
+body.questing .stop.hidden { opacity: 0.55; }
+
+/* Together */
+body.questing .together-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.8rem; }
+body.questing .big-choice { display: flex; flex-direction: column; gap: 0.3rem; align-items: flex-start; text-align: left; padding: 1rem 1.1rem; border-radius: 16px; cursor: pointer;
+  background: linear-gradient(135deg, #2c4a86, #1f3563); color: var(--q-ivory); border: 1px solid #5a6fa0; box-shadow: 0 4px 0 #0d1830; font: inherit; }
+body.questing .big-choice:hover { border-color: var(--q-gold); }
+body.questing .big-choice:active { transform: translateY(2px); box-shadow: 0 2px 0 #0d1830; }
+body.questing .big-choice strong { font-family: var(--q-serif); font-size: 1.25rem; }
+body.questing .choice-icon { font-size: 1.8rem; }
+body.questing .plain-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+body.questing .boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
+body.questing .boards h3, body.questing .two-col h3, body.questing .card h3 { font-family: var(--q-serif); font-size: 1.05rem; margin: 0 0 0.4rem; color: var(--q-gold); }
+body.questing .board li { padding: 0.25rem 0; border-bottom: 1px solid rgba(61, 87, 137, 0.5); }
+body.questing .board li.you { color: var(--q-gold); font-weight: 700; }
+body.questing .challenge-code { align-items: flex-start; }
+body.questing .challenge-code .code { font-size: 2rem; letter-spacing: 0.25em; padding: 0.4rem 0.9rem; }
+body.questing details.card > summary { cursor: pointer; }
+body.questing select[multiple] { width: 100%; max-width: 26rem; }
+
+/* Learn */
+body.questing .boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.5rem; }
+body.questing .box-step { background: rgba(10, 18, 38, 0.5); border: 1px solid var(--q-line); border-radius: 12px; padding: 0.6rem; display: flex; flex-direction: column; gap: 0.2rem; }
+body.questing .box-step strong { font-family: var(--q-serif); font-size: 1.6rem; color: var(--q-ivory); }
+body.questing .box-step.mastered { border-color: var(--q-gold); }
+body.questing .box-step.mastered strong { color: var(--q-gold); }
+body.questing .spark { display: flex; align-items: flex-end; gap: 4px; height: 7rem; padding-top: 0.5rem; }
+body.questing .spark-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; }
+body.questing .spark-bar { width: 100%; max-width: 2rem; background: linear-gradient(180deg, var(--q-gold), var(--q-gold-deep)); border-radius: 4px 4px 0 0; min-height: 3px; }
+body.questing .spark-label { font-size: 0.7rem; color: var(--q-dim); }
+body.questing .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+body.questing .mastery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.35rem; margin-bottom: 0.8rem; }
+body.questing .mastery-tile { display: flex; flex-direction: column; padding: 0.4rem 0.5rem; border-radius: 8px; text-decoration: none; color: var(--q-dim); background: rgba(10, 18, 38, 0.45); border: 1px solid rgba(61, 87, 137, 0.6); }
+body.questing .mastery-name { font-weight: 700; font-size: 0.9rem; color: var(--q-ivory); }
+body.questing .mastery-tile.lvl-learner { border-color: #6e86bd; }
+body.questing .mastery-tile.lvl-bronze { border-color: #c98a4b; background: rgba(201, 138, 75, 0.14); }
+body.questing .mastery-tile.lvl-silver { border-color: #c9d2e3; background: rgba(201, 210, 227, 0.14); }
+body.questing .mastery-tile.lvl-gold { border-color: var(--q-gold); background: rgba(233, 185, 73, 0.2); }
+body.questing .character summary strong { font-family: var(--q-serif); font-size: 1.2rem; }
+body.questing .char-facts { margin: 0.5rem 0 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.6rem; }
+body.questing .char-list { display: flex; flex-direction: column; gap: 0.6rem; }
+@media (max-width: 899px) {
+  body.questing .questnav a { padding: 0.25rem 0.15rem; font-size: 0.62rem; }
+}
+/* Alegreya's old-style figures make 0 look like o; numbers in the game use lining figures */
+body.questing, body.questing .quest h1, body.questing .quest h2, body.questing .box-step strong { font-variant-numeric: lining-nums; }

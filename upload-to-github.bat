@@ -23,6 +23,22 @@ git config core.autocrlf false
 git config http.version HTTP/1.1
 git config http.postBuffer 524288000
 
+rem Start from what is already on GitHub, so only the changes are uploaded and
+rem GitHub accepts them. Only the latest version is fetched, which keeps it quick.
+echo Checking what is already on GitHub...
+set /a TRIES=0
+:fetchloop
+git fetch -q --depth=1 origin main 2>nul
+if not errorlevel 1 goto fetched
+set /a TRIES+=1
+if %TRIES% geq 3 goto nothingyet
+timeout /t 3 /nobreak >nul
+goto fetchloop
+:fetched
+git merge-base --is-ancestor origin/main HEAD >nul 2>nul
+if errorlevel 1 git reset -q origin/main
+:nothingyet
+
 echo.
 echo Step 1 of 2: app files
 git add . ":!public/data"

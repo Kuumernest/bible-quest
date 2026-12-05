@@ -220,7 +220,8 @@ console.log(`Quest pool: ${verses.length} verses (tiers: ${[1, 2, 3].map((t) => 
   const ids = new Set();
   for (const w of adv.worlds) {
     if (w.soon) continue;
-    for (const node of [...w.scenes, w.boss]) {
+    if (w.secret && !adv.artifacts[w.secret.requires]) errs.push(`${w.secret.id}: unknown required artifact ${w.secret.requires}`);
+    for (const node of [...w.scenes, w.boss, ...(w.secret ? [w.secret] : [])]) {
       if (ids.has(node.id)) errs.push(`duplicate id ${node.id}`);
       ids.add(node.id);
       const keys = node.read.flatMap(expand);
@@ -233,5 +234,5 @@ console.log(`Quest pool: ${verses.length} verses (tiers: ${[1, 2, 3].map((t) => 
   if (errs.length) { console.error(`Adventure check failed:\n${errs.join('\n')}`); process.exit(1); }
   fs.writeFileSync(path.join(OUT, 'adventure.json'), JSON.stringify(adv));
   const live = adv.worlds.filter((w) => !w.soon);
-  console.log(`Adventure: ${live.length} worlds, ${live.reduce((a, w) => a + w.scenes.length, 0)} scenes and ${live.length} trials, all puzzle answers checked against the KJV.`);
+  console.log(`Adventure: ${live.length} worlds, ${live.reduce((a, w) => a + w.scenes.length, 0)} scenes, ${live.length} trials and ${live.filter((w) => w.secret).length} secret levels; ${Object.keys(adv.artifacts).length} artifacts. All puzzle answers checked against the KJV.`);
 }

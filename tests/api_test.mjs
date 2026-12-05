@@ -18,7 +18,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const POOL = JSON.parse(fs.readFileSync(path.join(ROOT, 'server/data/quest-pool.json'), 'utf8'));
 const WHO = JSON.parse(fs.readFileSync(path.join(ROOT, 'server/data/who-am-i.json'), 'utf8'));
 const ADV = JSON.parse(fs.readFileSync(path.join(ROOT, 'server/data/adventure.json'), 'utf8'));
-const ADV_NODES = new Map(ADV.worlds.filter((w) => !w.soon).flatMap((w) => [...w.scenes, w.boss]).map((n) => [n.id, n]));
+const ADV_NODES = new Map(ADV.worlds.filter((w) => !w.soon).flatMap((w) => [...w.scenes, w.boss, ...(w.secret ? [w.secret] : [])]).map((n) => [n.id, n]));
 const VERSE = new Map(POOL.verses.map((v) => [v.k, v]));
 const BOOK = new Map(POOL.books.map(([id, name]) => [id, name]));
 const WORD = new Map(POOL.words.map((w) => [`${w.k}:${w.s}`, w]));
@@ -79,13 +79,14 @@ function advAnswer(nodeId, step, pub) {
   if (p.type === 'match') return Object.fromEntries(p.pairs.map((pr) => [pub.lefts.find((l) => l.text === pr.a).id, pub.rights.find((r) => r.text === pr.b).id]));
   return null;
 }
-async function advSolveNode(c, id, { wrongFirst = false } = {}) {
+async function advSolveNode(c, id, { wrongFirst = false, treasure = false } = {}) {
   let v = (await c.get(`adventure/node/${id}`)).data;
   const n = ADV_NODES.get(id);
   let last;
   for (let step = v.step; step < v.steps; step++) {
     const p = (n.steps || [n.puzzle])[step];
     if (p.type === 'grid') {
+      if (p.secret && treasure) await c.post('adventure/solve', { node: id, step, answer: p.placed[p.secret.word] });
       for (const w of p.words) last = await c.post('adventure/solve', { node: id, step, answer: p.placed[w] });
     } else {
       if (wrongFirst && step === 0) await c.post('adventure/solve', { node: id, step, answer: p.type === 'order' ? [...v.puzzle.items.map((x) => x.id)] : p.type === 'match' ? {} : 'WRONG' });
@@ -434,6 +435,9 @@ async function main() {
   r = await C.post('game/answer', { session: s.session, index: 0, answer: solve(s.question) });
   ok(r.data.xp === 25, 'new XP setting applies (20 + 5)', r.data.xp);
   await AD.put('admin/settings', { reset: ['xp_correct'] });
+  r = await AD.post('challenges', { kind: 'tournament', title: 'Test tournament', starts: new Date(Date.now() - 1000).toISOString(), ends: new Date(Date.now() + 86400000).toISOString(), questions: 7 });
+  ok(r.status === 200, 'admin creates a tournament');
+  ok((await C.get('challenges')).data.tournaments.some((t) => t.id === r.data.id && t.state === 'open'), 'players see the open tournament');
   // Players
   r = await AD.get(`admin/players?q=${RUN}`);
   const pid = r.data.items[0]?.id;
@@ -464,7 +468,9 @@ async function main() {
   await V.post('auth/guest');
   let o = (await V.get('adventure')).data;
   ok(o.next === 'w1-light' && o.worlds[0].nodes[1].status === 'locked', 'adventure starts at the first scene, the rest locked');
-  ok(o.worlds.length === 9 && o.worlds.filter((w) => w.soon).length === 6, 'nine worlds on the map, six marked as coming later');
+  ok(o.worlds.length === 9 && o.worlds.every((w) => !w.soon), 'all nine worlds are on the map');
+  ok(o.worlds[0].nodes.at(-1).secret && o.worlds[0].nodes.at(-1).status === 'hidden' && !('title' in o.worlds[0].nodes.at(-1) && o.worlds[0].nodes.at(-1).title !== 'A hidden place'), 'secret level hidden until its treasure is found');
+  ok((await V.get('adventure/node/w1-secret')).status === 403, 'hidden secret level refused');
   r = await V.get('adventure/node/w1-days');
   ok(r.status === 403, 'cannot open a locked scene');
   r = await V.post('adventure/solve', { node: 'w1-days', step: 0, answer: [] });
@@ -524,6 +530,9 @@ async function main() {
   ok(r.data.complete?.artifact?.name === "Noah's Ark" && r.data.complete.worldDone && r.data.complete.next === 'w2-journey', 'trial complete: artifact and the next world opens', r.data.complete);
   o = (await V.get('adventure')).data;
   ok(o.worlds[1].open && o.next === 'w2-journey', 'world 2 open after the trial');
+  ok(o.worlds[0].nodes.at(-1).status === 'open' && o.worlds[0].nodes.at(-1).title === 'He Walked with God', 'secret level revealed by the Olive Leaf');
+  r = await advSolveNode(V, 'w1-secret');
+  ok(r.data.complete && r.data.complete.xp === 60 && r.data.complete.next === null, 'secret level pays 60 XP and does not block the road');
   // Losing every life in a trial resets it
   const T = new Client();
   await T.post('auth/guest');
@@ -538,12 +547,75 @@ async function main() {
   const W = new Client();
   await W.post('auth/guest');
   let allOk = true;
-  for (const id of ADV_NODES.keys()) { const x = await advSolveNode(W, id); if (!x?.data?.complete) { allOk = false; console.log('   could not solve', id, x?.data); break; } }
-  ok(allOk, 'every scene and trial in the written worlds can be completed');
+  for (const id of ADV_NODES.keys()) { const x = await advSolveNode(W, id, { treasure: true }); if (!x?.data?.complete) { allOk = false; console.log('   could not solve', id, x?.data); break; } }
+  ok(allOk, 'every scene, trial and secret level in all nine worlds can be completed');
   o = (await W.get('adventure')).data;
   ok(o.next === null && o.stars === o.maxStars, 'full run: all places done with 3 stars');
   const prof = (await W.get('profile')).data;
-  ok(prof.badges.find((b) => b.id === 'pathfinder').tiers[2].earned, 'Pathfinder badge for completing places');
+  ok(prof.badges.find((b) => b.id === 'pathfinder').tiers[2].earned, 'Pathfinder badge for completing all 72 places');
+  ok(prof.badges.find((b) => b.id === 'treasure-hunter').tiers[2].earned && prof.badges.find((b) => b.id === 'secret-seeker').tiers[2].earned, 'all 26 artifacts and all 9 secret levels found');
+  ok(o.artifacts.every((a) => a.owned), 'satchel full');
+
+
+  // ---------- Playing together ----------
+  const Q1 = new Client(); const Q2 = new Client(); const Q3 = new Client();
+  for (const x of [Q1, Q2, Q3]) await x.post('auth/guest');
+  r = await Q1.post('challenges', { kind: 'duel' });
+  ok(r.status === 200 && /^[A-Z0-9]{6}$/.test(r.data.id) && r.data.questions === 7, 'duel created with a 6-letter code');
+  const duel = r.data.id;
+  let g1 = (await Q1.post(`challenges/${duel}/play`)).data;
+  ok(g1.question?.seconds === 20 && g1.lifeCost === 0, 'challenge questions are timed, 20 seconds, no lives');
+  const g2 = (await Q2.post(`challenges/${duel}/play`)).data;
+  ok(g1.question.id === g2.question.id, 'both players get the same questions');
+  r = await Q3.post(`challenges/${duel}/play`);
+  ok(r.status === 409 && r.data.error === 'full', 'a duel takes only two players');
+  for (const [c, g] of [[Q1, g1], [Q2, g2]]) {
+    let q = g.question; let last;
+    for (;;) { last = await c.post('game/answer', { session: g.session, index: q.index, answer: c === Q1 ? solve(q) : wrongOf(q) }); if (last.data.finished) break; q = last.data.next; }
+    ok(last.data.finished.challenge === duel, 'challenge game finishes and links back to the challenge');
+  }
+  r = await Q1.post(`challenges/${duel}/play`);
+  ok(r.status === 409 && r.data.error === 'played', 'one try per player');
+  r = await Q1.get(`challenges/${duel}`);
+  ok(r.data.entries.length === 2 && r.data.entries[0].you && r.data.outcome?.includes('wins'), 'duel result: the player with right answers wins', r.data);
+  r = await Q2.post('challenges', { kind: 'group' });
+  const grp = r.data.id;
+  const players = await Promise.all([Q1, Q2, Q3].map((c) => c.post(`challenges/${grp}/play`)));
+  ok(players.every((x) => x.status === 200), 'group battle takes many players');
+  r = await Q1.post('challenges', { kind: 'custom', books: ['John'], kinds: ['fr'], questions: 5, title: 'Gospel of John' });
+  ok(r.status === 200 && r.data.title === 'Gospel of John', 'player-made challenge from chosen books');
+  g1 = (await Q1.post(`challenges/${r.data.id}/play`)).data;
+  ok(g1.question.id.startsWith('fr:John.'), 'custom challenge only asks about the chosen book');
+  r = await Q1.post('challenges', { kind: 'tournament', starts: new Date().toISOString(), ends: new Date(Date.now() + 86400000).toISOString() });
+  ok(r.status === 403, 'players cannot create tournaments');
+  r = await Q1.get('challenges/ZZZZZZ');
+  ok(r.status === 404, 'unknown code refused');
+  // Leagues
+  r = await Q1.post('leagues', { name: 'Grace Chapel' });
+  ok(r.status === 400 && r.data.error === 'guest', 'guests cannot start leagues');
+  const LG = new Client();
+  await LG.post('auth/register', { email: `league-${RUN}@example.com`, password: 'league pass 1', name: 'League Owner' });
+  r = await LG.post('leagues', { name: 'Grace Chapel' });
+  ok(r.status === 200 && r.data.id, 'registered player starts a league');
+  const lid = r.data.id;
+  ok((await Q1.get(`leagues/${lid}`)).status === 403, 'league table only for members');
+  r = await Q1.post(`leagues/${lid}/join`);
+  ok(r.status === 200, 'join a league by code');
+  r = await Q1.get(`leagues/${lid}`);
+  ok(r.data.table.length === 2 && r.data.table[0].week >= r.data.table[1].week, 'league table ranks members by XP this week', r.data.table);
+  r = await LG.post(`leagues/${lid}/leave`);
+  ok(r.status === 400, 'the league owner cannot leave');
+  r = await Q1.post('challenges', { kind: 'custom', questions: 5, league: lid });
+  ok(r.status === 200 && (await Q1.get(`leagues/${lid}`)).data.challenges.length === 1, 'challenge posted to a league');
+  r = await new Client().get('leaderboard?period=week');
+  ok(r.status === 200 && Array.isArray(r.data.items) && r.data.items.every((x) => !('email' in x)), 'weekly leaderboard without emails');
+
+  // ---------- Learning ----------
+  r = await p.get('learning');
+  ok(r.status === 200 && r.data.books.length === 66 && r.data.books.some((b) => b.answered > 0), 'learning page: 66 books with progress');
+  ok(r.data.retention.boxes.length === 6 && r.data.byMode.length > 0, 'memory boxes and accuracy by game');
+  r = await p.get('characters');
+  ok(r.status === 200 && r.data.items.length >= 1 && r.data.items.every((c) => c.facts.every((f) => f.kjv)), 'character encyclopedia lists published characters with their verses');
 
   // ---------- Profile and leaderboard ----------
   s = (await p.post('game/start', { mode: 'we' })).data;

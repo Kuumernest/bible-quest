@@ -8,7 +8,7 @@ Bible Quest is a learning game built on top of it. The game needs a small server
 
 ## Bible Quest
 
-**Adventure.** The main way to play. A map of nine worlds from the spec (The Beginning through Revelation). Worlds 1 to 3 (Genesis 1 to 46 and Exodus 3 to 20) are written: 18 scenes and 3 trials. Each scene has a short story, the KJV passage to read, and a puzzle solved from that passage:
+**Adventure.** The main way to play. A night-sky map of nine worlds, Genesis to Revelation: The Beginning, The Patriarchs, The Exodus, The Promised Land, Kings and Kingdoms, The Prophets, The Life of Jesus, The Early Church and Revelation. 54 scenes, 9 trials and 9 secret levels (72 places), with 26 artifacts to collect. Each scene has a short story, the KJV passage to read, and a puzzle solved from that passage:
 - cipher: codes like 4·2 (verse 4, word 2) spell a message from the passage;
 - letter lock: spell the missing word of a verse with letter tiles;
 - order: put events back in sequence, told after each try how many are in place;
@@ -16,7 +16,24 @@ Bible Quest is a learning game built on top of it. The game needs a small server
 - word grid: find the passage's words; some grids hide an extra word that is a treasure;
 - riddle: a typed answer.
 
-Scenes cost no lives. Each world ends with a trial of four mixed puzzles where every wrong answer costs a life; losing all lives restarts the trial, and the next world opens only when the trial is passed, so it cannot be skipped with coins. Places give 1 to 3 stars (3 for no mistakes and no hints) and can be replayed for stars without paying again. Finding hidden treasures and passing trials adds artifacts (Noah's Ark, the Coat of Many Colours, the Tables of Stone and others) to the player's satchel, each with its verse. Hints cost 10 coins. Story text is written for the game; `scripts/build-quest.mjs` checks every puzzle answer against the KJV, builds the grids and works out the cipher codes from the actual word positions. The content is in `data-src/adventure.json`.
+Each world has a secret level that stays hidden until the player finds that world's treasure in a word grid; secret levels pay 60 XP and most give an extra artifact. Scenes cost no lives. Each world ends with a trial of four mixed puzzles where every wrong answer costs a life; losing all lives restarts the trial, and the next world opens only when the trial is passed, so it cannot be skipped with coins. Places give 1 to 3 stars (3 for no mistakes and no hints) and can be replayed for stars without paying again. Finding hidden treasures and passing trials adds artifacts (Noah's Ark, the Coat of Many Colours, the Tables of Stone and others) to the player's satchel, each with its verse. Hints cost 10 coins. Story text is written for the game; `scripts/build-quest.mjs` checks every puzzle answer against the KJV, builds the grids and works out the cipher codes from the actual word positions. The content is in `data-src/adventure.json`.
+
+**Narration.** Each world has a spoken opening, and every scene has a Listen button that reads the story aloud in a slow storyteller voice over a quiet music bed. It uses the speech voice built into the player's browser or phone (no audio files, no outside service), so the voice differs between devices; most phones and computers have one. Players can switch on automatic narration on the map.
+
+**Learning (phase 2).** The Learn page shows the player's memory boxes (missed, learning, mastered), activity over the last 14 days, accuracy by game, strongest and weakest books, and mastery for all 66 books (Learner, then Bronze, Silver and Gold at 3, 10 and 25 mastered questions). The Bible characters page lists every published Who Am I? character with facts and the KJV verse for each. Reading plans and the Hebrew and Greek dictionary from the reader are linked there.
+
+**Playing together (phase 4).** Turn-based: everyone answers the same questions in their own time, 20 seconds each, faster right answers scoring more, one try each, no lives used.
+- 1 vs 1 duels and group battles (up to 50 players), shared by a six-letter code or a link.
+- Player-made challenges: choose the books, the kinds of question and how many.
+- Leagues for a church, class or group of friends, joined by code, with a table of XP earned since Monday. Challenges can be posted to a league.
+- Weekly and all-time leaderboards (registered players only, no emails shown).
+- Tournaments and seasonal events, set up by an administrator with opening and closing dates.
+
+Live, real-time play (both players answering at the same moment) is not included: it needs a separate always-connected server (Cloudflare Durable Objects) beyond Pages Functions.
+
+**Installable app (phase 6).** The site can be installed to the home screen on Android and iPhone (Profile > Install the app) and opens like an app. Pages already visited still open without a connection; the game itself needs the internet.
+
+**Not built, and why.** The AI Bible study assistant and AI question writing (phase 5) were left out because AI was set aside for now, and they would need a paid AI service. French needs every screen and all game content translated, plus a French Bible text. Google Play and App Store listings need developer accounts in the owner's name. Church subscriptions need a payment provider.
 
 **Sounds.** Short sound effects for correct and wrong answers, lost lives, found words, treasures, unlocked places and finished trials, made in the browser with the Web Audio API (no sound files). The speaker button in the top bar turns them off; the choice is saved on the device. Phones that support it also vibrate briefly on a wrong answer.
 
@@ -39,7 +56,7 @@ Scenes cost no lives. Each world ends with a trial of four mixed puzzles where e
 
 **Administration** (`#/admin`, for addresses listed in `ADMIN_EMAILS`, or players given the admin role): overview numbers, question review and publishing, a question editor, previews of generated questions with a switch to turn any off, player reports, players (suspend, roles, new recovery code, coin and life history), economy settings, and an audit log of every admin action. An "editor" role can manage questions but not players or settings.
 
-**Not in phase 1:** worlds 4 to 9 of the adventure, Google sign-in (needs an OAuth app), password reset by email (needs an email service), offline play, weekly missions, Adventure mode, multiplayer, and the AI features in the spec. The front end is plain JavaScript like the rest of the site, not React, so there is still no build step.
+**Not included:** Google sign-in (needs an OAuth app), password reset by email (needs an email service), offline play, weekly missions, Adventure mode, multiplayer, and the AI features in the spec. The front end is plain JavaScript like the rest of the site, not React, so there is still no build step.
 
 ### Set up the game server on Cloudflare (free)
 
@@ -168,7 +185,9 @@ public/                      the site, deployed as is
     actions.js               bookmark, highlight, note, copy, share, collections
     store.js                 personal data in localStorage, backup and import
     data.js                  data loading and reference parsing
-    quest/                   Bible Quest screens: api.js, quest.js (player), adventure.js, sound.js, admin.js
+    quest/                   Bible Quest screens: api.js, quest.js, adventure.js, together.js, learn.js, narrate.js, sound.js, admin.js
+  quest.css                  the game's look (lapis night, lamp gold); fonts in public/fonts (SIL Open Font License)
+  manifest.webmanifest, sw.js  installable app
   data/                      built by scripts/build-data.mjs
     manifest.json            books, verse counts, sources, statistics
     text/KJV/<book>.json     chapters and verses: tokens, links to Strong's numbers, original-language words
@@ -191,7 +210,9 @@ server/                      Bible Quest server
   questions.js               question building from the data
   economy.js                 lives, coins, XP, ranks, missions, streaks, badges, revision
   admin.js                   administrator routes
-  adventure.js               adventure map, puzzle checking, hints, trials, artifacts
+  adventure.js               adventure map, puzzle checking, hints, trials, secret levels, artifacts
+  learning.js                book mastery, learning page, character encyclopedia
+  social.js                  duels, group battles, custom challenges, tournaments, leagues, leaderboards
   db.js                      database tables (created on first request)
   data/                      built by scripts/build-quest.mjs
 scripts/
@@ -258,7 +279,7 @@ node tests/api_test.mjs http://localhost:8788
 python3 tests/quest_ui_test.py http://localhost:8788/
 ```
 
-`api_test.mjs` covers the rules above, including replayed and parallel answers, parallel purchases, answering another player's game, late Showdown answers and the 30-minute life clock (moved forward with a test-only header that works only when `ALLOW_TEST_CLOCK=1`; never set that in Cloudflare). `quest_ui_test.py` plays through the game screens on desktop and phone sizes.
+`api_test.mjs` covers the rules above, including replayed and parallel answers, parallel purchases, answering another player's game, late Showdown answers and the 30-minute life clock (moved forward with a test-only header that works only when `ALLOW_TEST_CLOCK=1`; never set that in Cloudflare). `quest_ui_test.py` plays through the game screens on desktop and phone sizes. `tests/live_test.mjs <site address>` checks a deployed site using one guest account.
 
 After changing the Bible data, rebuild the question pool with `npm run build:quest`.
 

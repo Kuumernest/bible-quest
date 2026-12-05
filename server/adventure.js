@@ -11,9 +11,11 @@ const NODES = new Map();
 LIVE.forEach((w) => {
   const list = [...w.scenes, w.boss];
   list.forEach((n, i) => NODES.set(n.id, { node: n, world: w, index: i, boss: n === w.boss, steps: n.steps || [n.puzzle] }));
+  if (w.secret) NODES.set(w.secret.id, { node: w.secret, world: w, index: list.length, boss: false, secret: true, steps: [w.secret.puzzle] });
 });
 const ORDER = LIVE.flatMap((w) => [...w.scenes.map((s) => s.id), w.boss.id]);
-const REWARD = { scene: { xp: 40, coins: 10 }, boss: { xp: 150, coins: 50 } };
+const REWARD = { scene: { xp: 40, coins: 10 }, boss: { xp: 150, coins: 50 }, secret: { xp: 60, coins: 20 } };
+const rewardFor = (info) => (info.boss ? REWARD.boss : info.secret ? REWARD.secret : REWARD.scene);
 
 const norm = (s) => String(s ?? '').toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 const refLabelOf = (key, books) => { const [b, c, v] = key.split('.'); return `${books.get(b) || b} ${c}:${v}`; };
@@ -25,33 +27,45 @@ async function progressMap(db, userId) {
   return new Map(results.map((r) => [r.node, r]));
 }
 
-function status(id, prog) {
+async function ownedArtifacts(db, userId) {
+  const { results } = await db.prepare('SELECT id FROM artifacts WHERE user_id = ?').bind(userId).all();
+  return new Set(results.map((r) => r.id));
+}
+
+function status(id, prog, owned) {
   const p = prog.get(id);
   if (p?.completed_at) return 'done';
+  const info = NODES.get(id);
+  if (info?.secret) return owned?.has(info.node.requires) ? 'open' : 'hidden';
   const i = ORDER.indexOf(id);
   if (i === 0) return 'open';
   return prog.get(ORDER[i - 1])?.completed_at ? 'open' : 'locked';
 }
 
 export async function overview(db, user, books) {
-  const prog = await progressMap(db, user.id);
-  const { results } = await db.prepare('SELECT id FROM artifacts WHERE user_id = ?').bind(user.id).all();
-  const owned = new Set(results.map((r) => r.id));
+  const [prog, owned] = await Promise.all([progressMap(db, user.id), ownedArtifacts(db, user.id)]);
   const worlds = ADV.worlds.map((w) => {
     if (w.soon) return { id: w.id, name: w.name, icon: w.icon, about: w.about, soon: true };
     const nodes = [...w.scenes, w.boss].map((n) => ({
       id: n.id, title: n.title, place: n.place, icon: n.icon, boss: n === w.boss,
-      status: status(n.id, prog), stars: prog.get(n.id)?.stars || 0,
+      status: status(n.id, prog, owned), stars: prog.get(n.id)?.stars || 0,
       treasure: n.puzzle?.secret ? owned.has(n.puzzle.secret.artifact) : undefined,
     }));
-    return { id: w.id, name: w.name, icon: w.icon, about: w.about, nodes, open: nodes[0].status !== 'locked', done: nodes[nodes.length - 1].status === 'done' };
+    if (w.secret) {
+      const st = status(w.secret.id, prog, owned);
+      nodes.push(st === 'hidden'
+        ? { id: w.secret.id, secret: true, status: 'hidden', title: 'A hidden place', place: 'Find this world\'s treasure to reveal it', icon: '✦', stars: 0 }
+        : { id: w.secret.id, secret: true, status: st, title: w.secret.title, place: w.secret.place, icon: w.secret.icon, stars: prog.get(w.secret.id)?.stars || 0 });
+    }
+    const main = nodes.filter((n) => !n.secret);
+    return { id: w.id, name: w.name, icon: w.icon, about: w.about, intro: w.intro, nodes, open: main[0].status !== 'locked', done: main[main.length - 1].status === 'done' };
   });
-  const next = ORDER.find((id) => status(id, prog) === 'open') || null;
+  const next = ORDER.find((id) => status(id, prog, owned) === 'open') || null;
   const artifacts = Object.entries(ADV.artifacts).map(([id, a]) => (owned.has(id)
     ? { id, name: a.name, icon: a.icon, text: a.text, ref: refLabelOf(a.ref, books), key: a.ref, kjv: a.kjv, owned: true }
     : { id, owned: false }));
   const stars = [...prog.values()].reduce((s, p) => s + (p.stars || 0), 0);
-  return { worlds, next, artifacts, stars, maxStars: ORDER.length * 3 };
+  return { worlds, next, artifacts, stars, maxStars: NODES.size * 3 };
 }
 
 function freshState() {
@@ -61,9 +75,10 @@ function freshState() {
 async function loadNode(db, user, id) {
   const info = NODES.get(String(id || ''));
   if (!info) fail(404, 'no_node', 'That place is not on the map.');
-  const prog = await progressMap(db, user.id);
-  const st = status(info.node.id, prog);
+  const [prog, owned] = await Promise.all([progressMap(db, user.id), info.secret ? ownedArtifacts(db, user.id) : null]);
+  const st = status(info.node.id, prog, owned);
   if (st === 'locked') fail(403, 'locked', 'You have not reached this place yet. Finish the scene before it.');
+  if (st === 'hidden') fail(403, 'hidden', 'This place is hidden. Find the treasure of this world to reveal it.');
   let row = prog.get(info.node.id);
   if (!row) {
     const state = freshState();
@@ -134,13 +149,13 @@ async function view(info, row, state, books, cfg, db, user, now) {
   const n = info.node;
   const out = {
     id: n.id, world: { id: info.world.id, name: info.world.name, icon: info.world.icon }, title: n.title, place: n.place, icon: n.icon,
-    boss: info.boss, story: n.story,
+    boss: info.boss, secret: !!info.secret, story: n.story, worldIntro: info.index === 0 ? info.world.intro : undefined,
     passage: n.passage.map((p) => ({ key: p.key, ref: refLabelOf(p.key, books), text: p.text })),
     steps: info.steps.length, step: Math.min(state.step, info.steps.length - 1),
     puzzle: state.step < info.steps.length ? publicPuzzle(info.steps[state.step], state, state.step, books) : null,
     mistakes: state.mistakes, hints: state.hints, stars: row.stars, done: !!row.completed_at, finishedRun: state.step >= info.steps.length,
-    hintPrice: cfg.hint_adventure, reward: info.boss ? REWARD.boss : REWARD.scene,
-    artifactHint: info.boss ? { icon: ADV.artifacts[n.artifact].icon, name: row.completed_at ? ADV.artifacts[n.artifact].name : null } : null,
+    hintPrice: cfg.hint_adventure, reward: rewardFor(info),
+    artifactHint: n.artifact ? { icon: ADV.artifacts[n.artifact].icon, name: row.completed_at ? ADV.artifacts[n.artifact].name : null } : null,
   };
   if (info.boss) out.lives = (await getLives(db, user.id, cfg, now)).lives;
   return out;
@@ -248,14 +263,14 @@ export async function solve(db, user, cfg, now, body, books, haveWai) {
       const stars = total === 0 ? 3 : total <= 2 ? 2 : 1;
       const first = !row.completed_at;
       await save(db, user, info.node.id, oldText, state, { stars, completed: now });
-      const rw = info.boss ? REWARD.boss : REWARD.scene;
+      const rw = rewardFor(info);
       const stmts = rewardStmts(db, user.id, `adv:${info.node.id}`, rw.coins, rw.xp, `Adventure: ${info.node.title}`, now);
-      if (info.boss) stmts.push(db.prepare('INSERT OR IGNORE INTO artifacts (user_id, id, at) VALUES (?, ?, ?)').bind(user.id, info.node.artifact, now));
+      if (info.node.artifact) stmts.push(db.prepare('INSERT OR IGNORE INTO artifacts (user_id, id, at) VALUES (?, ?, ?)').bind(user.id, info.node.artifact, now));
       const r = await db.batch(stmts);
       const paid = r[0].meta.changes === 1;
       const missions = first ? await progressMissions(db, user.id, cfg, now, { adventure1: 1 }, haveWai) : [];
-      const art = info.boss ? ADV.artifacts[info.node.artifact] : null;
-      const nextId = ORDER[ORDER.indexOf(info.node.id) + 1] || null;
+      const art = info.node.artifact ? ADV.artifacts[info.node.artifact] : null;
+      const nextId = info.secret ? null : ORDER[ORDER.indexOf(info.node.id) + 1] || null;
       const badges = await adventureBadges(db, user, now);
       complete = {
         stars, xp: paid ? rw.xp : 0, coins: paid ? rw.coins : 0, missions, badges,
@@ -281,6 +296,7 @@ async function adventureBadges(db, user, now) {
   return awardBadges(db, user.id, {
     ...stats, books: stats.books ? stats.books.split(',').length : 0, mastered: await masteredCount(db, user.id), streak: me.streak,
     artifacts: a.n, scenes: s.n,
+    secrets: (await db.prepare("SELECT COUNT(*) AS n FROM adv_progress WHERE user_id = ? AND completed_at IS NOT NULL AND node LIKE '%-secret'").bind(user.id).first()).n,
   }, now);
 }
 

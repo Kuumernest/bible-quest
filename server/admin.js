@@ -4,7 +4,7 @@
 import { fail, clean, dayOf } from './util.js';
 import { previewQuestion } from './game.js';
 import { sampleGenerated, knownBook, poolStats } from './questions.js';
-import { loadSettings, validateSetting, DEFAULTS, BADGES } from './economy.js';
+import { loadSettings, validateSetting, DEFAULTS, BADGES, clearSettingsCache } from './economy.js';
 import { adminResetCode, isAdmin } from './auth.js';
 import WHO from './data/who-am-i.json';
 
@@ -200,6 +200,7 @@ export async function handleAdmin(path, method, body, url, ctx) {
     if (!stmts.length) fail(400, 'nothing', 'No settings to change.');
     stmts.push(audit(db, user, 'settings.update', null, { set: done, reset: body.reset }, now));
     await db.batch(stmts);
+    clearSettingsCache();
     return { settings: await loadSettings(db) };
   }
 

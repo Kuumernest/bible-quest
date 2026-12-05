@@ -10,6 +10,8 @@ import {
 } from './economy.js';
 import { handleAdmin } from './admin.js';
 import * as adventure from './adventure.js';
+import * as social from './social.js';
+import * as learn from './learning.js';
 import { bookName } from './questions.js';
 
 const BOOKS = { get: bookName };
@@ -43,17 +45,13 @@ export async function handle(request, env) {
       try { body = text ? JSON.parse(text) : {}; } catch { fail(400, 'bad_json', 'Bad request body.'); }
       if (!body || typeof body !== 'object') body = {};
     }
-    const cfg = await loadSettings(db);
-    const user = await auth.currentUser(db, request, now);
+    const [cfg, user] = await Promise.all([loadSettings(db), auth.currentUser(db, request, now)]);
     const haveWai = async () => (await game.publishedCount(db, 'wai')) > 0;
 
     // ----- Public -----
     if (path === 'health') return json({ ok: true });
     if (path === 'modes' && method === 'GET') return json({ modes: await modeList(db, cfg) });
-    if (path === 'leaderboard' && method === 'GET') {
-      const { results } = await db.prepare("SELECT name, xp, streak FROM users WHERE guest = 0 AND status = 'active' ORDER BY xp DESC, id LIMIT 20").all();
-      return json({ items: results });
-    }
+    if (path === 'leaderboard' && method === 'GET') return json(await social.leaderboard(db, user, now, url.searchParams.get('period')));
 
     // ----- Accounts -----
     if (path === 'auth/guest' && method === 'POST') {
@@ -129,6 +127,21 @@ export async function handle(request, env) {
     if (path === 'adventure/hint' && method === 'POST') return json({ ...(await adventure.hint(db, user, cfg, now, body, BOOKS)), ...(await balances(db, user, cfg, now)) });
     if (path === 'adventure/restart' && method === 'POST') return json(await adventure.restart(db, user, body));
 
+    // ----- Learning -----
+    if (path === 'learning' && method === 'GET') return json(await learn.learning(db, user, now));
+    if (path === 'characters' && method === 'GET') return json(await learn.characters(db));
+
+    // ----- Playing together -----
+    if (path === 'challenges' && method === 'GET') return json(await social.myChallenges(db, user, now));
+    if (path === 'challenges' && method === 'POST') return json(await social.createChallenge(db, user, now, body, auth.isAdmin(user, env)));
+    if (path.startsWith('challenges/') && method === 'GET') return json(await social.challengeView(db, user, now, path.split('/')[1]));
+    if (path.startsWith('challenges/') && path.endsWith('/play') && method === 'POST') return json(await social.playChallenge(db, user, cfg, now, path.split('/')[1]));
+    if (path === 'leagues' && method === 'GET') return json(await social.myLeagues(db, user));
+    if (path === 'leagues' && method === 'POST') return json(await social.createLeague(db, user, now, body));
+    if (path.startsWith('leagues/') && path.endsWith('/join') && method === 'POST') return json(await social.joinLeague(db, user, now, path.split('/')[1]));
+    if (path.startsWith('leagues/') && path.endsWith('/leave') && method === 'POST') return json(await social.leaveLeague(db, user, path.split('/')[1]));
+    if (path.startsWith('leagues/') && method === 'GET') return json(await social.leagueView(db, user, now, path.split('/')[1]));
+
     // ----- Admin -----
     if (path.startsWith('admin/') || path === 'admin') {
       if (!auth.canEditQuestions(user, env)) fail(403, 'forbidden', 'Administrators only.');
@@ -145,7 +158,7 @@ export async function handle(request, env) {
 
 async function modeList(db, cfg) {
   const wai = await game.publishedCount(db, 'wai');
-  return Object.entries(game.MODES).filter(([id]) => id !== 'tutorial').map(([id, m]) => ({
+  return Object.entries(game.MODES).filter(([id, m]) => id !== 'tutorial' && !m.hidden).map(([id, m]) => ({
     id, name: m.name, about: m.about, questions: m.n, lifeCost: cfg.life_cost[id] ? 1 : 0,
     available: id === 'wai' ? wai > 0 : true,
   }));
@@ -158,13 +171,19 @@ async function balances(db, user, cfg, now) {
 }
 
 async function me(db, env, user, cfg, now, haveWai) {
-  const w = await db.prepare('SELECT coins FROM wallets WHERE user_id = ?').bind(user.id).first();
-  const u = await db.prepare('SELECT xp, streak, streak_day, tutorial FROM users WHERE id = ?').bind(user.id).first();
-  const l = await getLives(db, user.id, cfg, now);
-  const mastered = await masteredCount(db, user.id);
-  const missions = await getMissions(db, user.id, cfg, now, haveWai);
-  const due = await db.prepare('SELECT COUNT(*) AS n FROM retention WHERE user_id = ? AND due <= ?').bind(user.id, now).first();
-  const daily = await db.prepare('SELECT finished FROM game_sessions WHERE id = ?').bind(`d-${user.id}-${missions.day}`).first();
+  // Independent reads run in parallel: each one is a round trip to the database.
+  const day = new Date(now).toISOString().slice(0, 10);
+  const [w, u, l, mastered, missions, due, daily, modes, adventureInfo] = await Promise.all([
+    db.prepare('SELECT coins FROM wallets WHERE user_id = ?').bind(user.id).first(),
+    db.prepare('SELECT xp, streak, streak_day, tutorial FROM users WHERE id = ?').bind(user.id).first(),
+    getLives(db, user.id, cfg, now),
+    masteredCount(db, user.id),
+    getMissions(db, user.id, cfg, now, haveWai),
+    db.prepare('SELECT COUNT(*) AS n FROM retention WHERE user_id = ? AND due <= ?').bind(user.id, now).first(),
+    db.prepare('SELECT finished FROM game_sessions WHERE id = ?').bind(`d-${user.id}-${day}`).first(),
+    modeList(db, cfg),
+    adventureSummary(db, user),
+  ]);
   return {
     serverTime: now,
     user: {
@@ -177,8 +196,8 @@ async function me(db, env, user, cfg, now, haveWai) {
     missions: missions.list, reviewDue: due.n, dailyDone: !!daily?.finished,
     prices: { life1: cfg.price_life_1, life3: cfg.price_life_3, life5: cfg.price_life_5, removeTwo: cfg.hint_remove_two, scripture: cfg.hint_scripture, time: cfg.hint_time },
     rewards: { mission: { xp: cfg.mission_xp, coins: cfg.mission_coins }, regenMinutes: cfg.regen_minutes },
-    modes: await modeList(db, cfg),
-    adventure: await adventureSummary(db, user),
+    modes,
+    adventure: adventureInfo,
   };
 }
 
@@ -198,7 +217,8 @@ async function profile(db, user, cfg, now) {
   const { results: byMode } = await db.prepare('SELECT mode, COUNT(*) AS n, SUM(correct) AS c FROM attempts WHERE user_id = ? GROUP BY mode').bind(user.id).all();
   const art = await db.prepare('SELECT COUNT(*) AS n FROM artifacts WHERE user_id = ?').bind(user.id).first();
   const scenes = await db.prepare('SELECT COUNT(*) AS n FROM adv_progress WHERE user_id = ? AND completed_at IS NOT NULL').bind(user.id).first();
-  const values = { ...stats, books: stats.books ? stats.books.split(',').length : 0, mastered, streak: u.streak, artifacts: art.n, scenes: scenes.n };
+  const values = { ...stats, books: stats.books ? stats.books.split(',').length : 0, mastered, streak: u.streak, artifacts: art.n, scenes: scenes.n,
+    secrets: (await db.prepare("SELECT COUNT(*) AS n FROM adv_progress WHERE user_id = ? AND completed_at IS NOT NULL AND node LIKE '%-secret'").bind(user.id).first()).n };
   const badges = BADGES.map((b) => {
     const tiers = b.tiers.map((need, t) => ({ need, name: b.tiers.length > 1 ? TIER_NAMES[t] : null, earned: earned.some((e) => e.badge === b.id && e.tier === t) }));
     return { id: b.id, name: b.name, text: b.text, value: values[b.stat] || 0, tiers };

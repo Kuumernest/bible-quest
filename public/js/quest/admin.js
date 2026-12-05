@@ -1,6 +1,7 @@
 // Administrator screens.
 
 import { el, toast } from '../util.js';
+import { put } from './put.js';
 import * as api from './api.js';
 
 const TABS = [
@@ -9,6 +10,7 @@ const TABS = [
   ['new', 'New question', false],
   ['generated', 'Generated', false],
   ['reports', 'Reports', false],
+  ['tournaments', 'Tournaments', true],
   ['players', 'Players', true],
   ['settings', 'Economy', true],
   ['audit', 'Audit log', true],
@@ -19,10 +21,10 @@ const when = (t) => (t ? new Date(t).toLocaleString() : '');
 
 export async function admin(main, tab, arg) {
   let m;
-  try { m = await api.loadMe(); } catch (e) { main.replaceChildren(el('div', { class: 'error-box', text: e.message })); return; }
+  try { m = await api.loadMe(); } catch (e) { put(main, el('div', { class: 'error-box', text: e.message })); return; }
   if (!m || !m.user.editor) {
     document.title = 'Admin · Bible Quest';
-    main.replaceChildren(el('div', { class: 'quest' }, el('h1', { text: 'Admin' }), el('p', { text: 'This area is for administrators. Log in with an administrator account.' }), el('a', { class: 'btn', href: '#/account/login', text: 'Log in' })));
+    put(main, el('div', { class: 'quest' }, el('h1', { text: 'Admin' }), el('p', { text: 'This area is for administrators. Log in with an administrator account.' }), el('a', { class: 'btn', href: '#/account/login', text: 'Log in' })));
     return;
   }
   const full = m.user.admin;
@@ -31,9 +33,9 @@ export async function admin(main, tab, arg) {
     el('a', { role: 'tab', class: 'tab-link', href: `#/admin/${id}`, 'aria-selected': tab === id ? 'true' : 'false', text: label })));
   const body = el('div', { class: 'admin-body' }, el('p', { class: 'muted', text: 'Loading…' }));
   document.title = 'Admin · Bible Quest';
-  main.replaceChildren(el('div', { class: 'quest wide' }, el('h1', { text: full ? 'Administration' : 'Question editor' }), nav, body));
-  const views = { analytics, questions, new: newQuestion, generated, reports, players, settings, audit };
-  try { await (views[tab] || questions)(body, arg); } catch (e) { body.replaceChildren(el('div', { class: 'error-box', text: e.message })); }
+  put(main, el('div', { class: 'quest wide' }, el('h1', { text: full ? 'Administration' : 'Question editor' }), nav, body));
+  const views = { analytics, questions, new: newQuestion, generated, reports, players, settings, audit, tournaments };
+  try { await (views[tab] || questions)(body, arg); } catch (e) { put(body, el('div', { class: 'error-box', text: e.message })); }
 }
 
 function table(head, rows) {
@@ -51,7 +53,7 @@ async function analytics(body) {
   const a = await api.get('admin/analytics');
   const o = await api.get('admin/overview');
   const pct = (c, n) => (n ? `${Math.round((c / n) * 100)}%` : '–');
-  body.replaceChildren(
+  put(body, 
     el('div', { class: 'tiles' }, ...[
       ['Registered players', a.players], ['Guests', a.guests], ['Played today', a.activeToday], ['Answers today', `${a.answersToday} (${pct(a.correctToday, a.answersToday)} right)`],
       ['Coins earned', a.coinsEarned], ['Coins spent', a.coinsSpent], ['Lives lost today', a.livesLostToday], ['Lives restored today', a.livesRestoredToday],
@@ -100,7 +102,7 @@ async function questions(body) {
     if (q.value) params.set('q', q.value);
     const r = await api.get(`admin/questions?${params}`);
     counts.textContent = r.counts.map((c) => `${MODE_NAMES[c.mode] || c.mode} ${c.status}: ${c.n}`).join(' · ') || 'No authored questions yet.';
-    list.replaceChildren(...(r.items.length ? r.items.map((it) => el('details', { class: 'card qrow' },
+    put(list, ...(r.items.length ? r.items.map((it) => el('details', { class: 'card qrow' },
       el('summary', {}, el('strong', { text: it.mode === 'wai' ? it.data.answer : it.data.prompt }), el('span', { class: `pill ${it.status}`, text: it.status }), el('span', { class: 'small muted', text: ` ${MODE_NAMES[it.mode]} · ${it.author || ''}${it.reviewer ? ` · published by ${it.reviewer}` : ''} · ${when(it.updated)}` })),
       authoredDetail(it),
       statusButtons(it.id, it.status, load),
@@ -108,7 +110,7 @@ async function questions(body) {
   };
   [mode, status].forEach((x) => x.addEventListener('change', load));
   q.addEventListener('change', load);
-  body.replaceChildren(
+  put(body, 
     el('p', { class: 'small', text: 'Drafted Who Am I? questions start in review. Check each clue against its verse, then publish. Players only see published questions. Editing a published question sends it back to review.' }),
     el('div', { class: 'filters' }, mode, status, q), counts, list);
   await load();
@@ -123,7 +125,7 @@ async function newQuestion(body, editId) {
   const msg = el('p', { class: 'form-msg', role: 'alert' });
   const input = (label, attrs = {}) => { const i = el('input', attrs); return [el('label', { class: 'field' }, el('span', { text: label }), i), i]; };
   const draw = () => {
-    area.replaceChildren();
+    put(area);
     if (type.value === 'wai') {
       const d = existing?.mode === 'wai' ? existing.data : { answer: '', clues: [] };
       const [aL, a] = input('Character', { value: d.answer, maxlength: '60', disabled: !!existing });
@@ -168,7 +170,7 @@ async function newQuestion(body, editId) {
       location.hash = '#/admin/questions';
     } catch (e) { msg.textContent = e.message; } finally { save.disabled = false; }
   } });
-  body.replaceChildren(
+  put(body, 
     el('p', { class: 'small', text: 'Every reference is checked against the KJV text before saving. A keyword, if given, must appear in that verse. New and edited questions go to review; publish them from the Questions tab.' }),
     type, area, el('div', { class: 'quick' }, save), msg);
 }
@@ -190,17 +192,17 @@ async function generated(body) {
   const off = el('div', {});
   const load = async () => {
     const r = await api.get(`admin/generated?kind=${kind.value}&q=${encodeURIComponent(q.value)}`);
-    off.replaceChildren(r.disabled.length ? el('details', { class: 'card' }, el('summary', { text: `${r.disabled.length} switched off` }),
+    put(off, r.disabled.length ? el('details', { class: 'card' }, el('summary', { text: `${r.disabled.length} switched off` }),
       el('ul', {}, ...r.disabled.map((d) => el('li', {}, `${d.id} `, el('span', { class: 'small muted', text: d.note || '' }), ' ',
         el('button', { type: 'button', class: 'btn-link', text: 'Switch on', onclick: () => act(() => api.post(`admin/generated/${encodeURIComponent(d.id)}`, { action: 'enable' }), load) }))))) : '');
-    list.replaceChildren(...r.items.map((it) => el('div', { class: 'card qrow' },
+    put(list, ...r.items.map((it) => el('div', { class: 'card qrow' },
       el('div', { class: 'small muted', text: it.id }), previewBlock(it.preview),
       it.override ? el('button', { type: 'button', class: 'btn', text: 'Switch on', onclick: () => act(() => api.post(`admin/generated/${encodeURIComponent(it.id)}`, { action: 'enable' }), load) })
         : el('button', { type: 'button', class: 'btn', text: 'Switch off', onclick: () => { const note = prompt('Why? (optional)') ?? ''; act(() => api.post(`admin/generated/${encodeURIComponent(it.id)}`, { action: 'disable', note }), load); } }))));
   };
   kind.addEventListener('change', load);
   q.addEventListener('change', load);
-  body.replaceChildren(
+  put(body, 
     el('p', { class: 'small', text: 'These questions are built from the KJV text, the STEPBible lexicon and OpenBible cross references, so their answers come straight from the data. Wrong-answer choices are picked automatically; switch off any question whose choices are confusing.' }),
     el('div', { class: 'filters' }, kind, q), off, list);
   await load();
@@ -212,7 +214,7 @@ async function reports(body) {
   const list = el('div', {});
   const load = async () => {
     const r = await api.get(`admin/reports?status=${status.value}`);
-    list.replaceChildren(...(r.items.length ? r.items.map((it) => el('div', { class: 'card qrow' },
+    put(list, ...(r.items.length ? r.items.map((it) => el('div', { class: 'card qrow' },
       el('p', {}, el('strong', { text: it.reason.replace('_', ' ') }), ` from ${it.name}${it.email ? ` (${it.email})` : ''}, ${when(it.at)}`),
       it.text ? el('p', { text: `“${it.text}”` }) : null,
       el('p', { class: 'small muted', text: it.qid }),
@@ -223,7 +225,7 @@ async function reports(body) {
         el('button', { type: 'button', class: 'btn', text: 'Dismiss', onclick: () => act(() => api.post(`admin/reports/${it.id}`, { status: 'dismissed' }), load) })) : el('p', { class: 'small muted', text: `${it.status} by ${it.resolved_by || ''}` }))) : [el('p', { class: 'muted', text: 'No reports.' })]));
   };
   status.addEventListener('change', load);
-  body.replaceChildren(el('div', { class: 'filters' }, status), list);
+  put(body, el('div', { class: 'filters' }, status), list);
   await load();
 }
 
@@ -234,12 +236,12 @@ async function players(body, id) {
   const list = el('div', {});
   const load = async () => {
     const r = await api.get(`admin/players?q=${encodeURIComponent(q.value)}`);
-    list.replaceChildren(table(['Name', 'Email', 'Role', 'Status', 'XP', 'Coins', 'Lives', ''], r.items.map((u) => [
+    put(list, table(['Name', 'Email', 'Role', 'Status', 'XP', 'Coins', 'Lives', ''], r.items.map((u) => [
       u.name, u.email || '(guest)', u.role, u.status, String(u.xp), String(u.coins ?? ''), String(u.lives ?? ''),
       el('a', { href: `#/admin/players/${u.id}`, text: 'Open' })])));
   };
   q.addEventListener('change', load);
-  body.replaceChildren(el('div', { class: 'filters' }, q), list);
+  put(body, el('div', { class: 'filters' }, q), list);
   await load();
 }
 
@@ -249,7 +251,7 @@ async function player(body, id) {
   const reload = () => player(body, id);
   const role = el('select', { 'aria-label': 'Role' }, ...['player', 'editor', 'admin'].map((x) => el('option', { value: x, text: x })));
   role.value = u.role;
-  body.replaceChildren(
+  put(body, 
     el('a', { href: '#/admin/players', class: 'btn-link', text: '← All players' }),
     el('h2', { text: `${u.name} ${u.email ? `(${u.email})` : '(guest)'}` }),
     el('p', { text: `Status ${u.status} · ${u.xp} XP · streak ${u.streak} · joined ${when(u.created_at)}` }),
@@ -307,11 +309,38 @@ async function settings(body) {
     try { await api.put('admin/settings', { settings: out }); toast('Saved. New values apply from the next request.'); settings(body); } catch (e) { msg.textContent = e.message; }
   } });
   const reset = el('button', { type: 'button', class: 'btn', text: 'Reset everything to defaults', onclick: () => confirm('Reset all economy settings to the defaults?') && act(() => api.put('admin/settings', { reset: Object.keys(defaults) }), () => settings(body)) });
-  body.replaceChildren(el('p', { class: 'small', text: 'Every change is recorded in the audit log. Balances already paid are not changed.' }), ...groups, lifeSet, rankSet, el('div', { class: 'quick' }, save, reset), msg);
+  put(body, el('p', { class: 'small', text: 'Every change is recorded in the audit log. Balances already paid are not changed.' }), ...groups, lifeSet, rankSet, el('div', { class: 'quick' }, save, reset), msg);
 }
 
 // ---------- Audit ----------
 async function audit(body) {
   const r = await api.get('admin/audit');
-  body.replaceChildren(table(['When', 'Who', 'Action', 'Target', 'Detail'], r.items.map((a) => [when(a.at), a.actor, a.action, a.target || '', el('span', { class: 'small', text: a.detail || '' })])));
+  put(body, table(['When', 'Who', 'Action', 'Target', 'Detail'], r.items.map((a) => [when(a.at), a.actor, a.action, a.target || '', el('span', { class: 'small', text: a.detail || '' })])));
+}
+
+// ---------- Tournaments and seasonal events ----------
+async function tournaments(body) {
+  const d = await api.get('challenges');
+  const title = el('input', { maxlength: '60', placeholder: 'e.g. Easter Tournament 2027', 'aria-label': 'Title' });
+  const starts = el('input', { type: 'datetime-local', 'aria-label': 'Starts' });
+  const ends = el('input', { type: 'datetime-local', 'aria-label': 'Ends' });
+  const count = el('select', { 'aria-label': 'Questions' }, ...[7, 10, 15].map((n) => el('option', { value: String(n), text: `${n} questions` })));
+  const books = el('select', { multiple: true, size: '6', 'aria-label': 'Books (optional)' }, ...d.books.map((b) => el('option', { value: b.id, text: b.name })));
+  const msg = el('p', { class: 'form-msg', role: 'alert' });
+  const create = el('button', { type: 'button', class: 'btn btn-primary', text: 'Create tournament', onclick: async () => {
+    msg.textContent = '';
+    try {
+      const r = await api.post('challenges', { kind: 'tournament', title: title.value, starts: new Date(starts.value).toISOString(), ends: new Date(ends.value).toISOString(), questions: +count.value, books: [...books.selectedOptions].map((o) => o.value) });
+      toast(`Tournament ${r.id} created.`);
+      tournaments(body);
+    } catch (e) { msg.textContent = e.message; }
+  } });
+  put(body,
+    el('p', { class: 'small', text: 'A tournament is one fixed set of questions open to every player between two dates, one try each, ranked by score. Use it for seasonal events (Easter, Christmas, a church week). It appears on every player\'s Together page.' }),
+    el('div', { class: 'card form' }, el('label', { class: 'field' }, el('span', { text: 'Title' }), title),
+      el('div', { class: 'row2' }, el('label', { class: 'field' }, el('span', { text: 'Starts' }), starts), el('label', { class: 'field' }, el('span', { text: 'Ends' }), ends)),
+      count, el('label', { class: 'field' }, el('span', { text: 'Only these books (optional; hold Ctrl or Cmd for several)' }), books), create, msg),
+    el('h2', { text: 'Current and recent' }),
+    d.tournaments.length ? table(['Title', 'Code', 'Opens', 'Closes', 'Players', ''], d.tournaments.map((t) => [t.title, t.id, when(t.starts), when(t.ends), String(t.players), el('a', { href: `#/challenge/${t.id}`, text: 'Results' })]))
+      : el('p', { class: 'muted', text: 'No tournaments yet.' }));
 }

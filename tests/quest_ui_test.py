@@ -110,7 +110,7 @@ async def run(p, mobile):
     # Adventure
     await page.locator('.questnav a[data-section=adventure]').click()
     await page.wait_for_selector('.trail')
-    check(f'{tag}: adventure map shows the first world', await page.locator('.trail .stop').count() == 7 and await page.locator('.stop.open').count() == 1)
+    check(f'{tag}: adventure map shows the first world', await page.locator('.trail .stop').count() == 8 and await page.locator('.trail .stop.secret.hidden').count() == 1 and await page.locator('.stop.open').count() == 1)
     await page.get_by_role('link', name='Continue the journey').click()
     await page.wait_for_selector('.codes')
     check(f'{tag}: scene shows story, passage and puzzle', await page.locator('.story p').count() >= 1 and await page.locator('.scroll-verse').count() == 5)
@@ -120,7 +120,9 @@ async def run(p, mobile):
     await page.fill('.puzzle input', NODES['w1-light']['puzzle']['message'])
     await page.get_by_role('button', name='Decode').click()
     await page.wait_for_selector('.puzzle.complete')
-    check(f'{tag}: cipher solved, 2 stars after one mistake', '★★☆' in await page.text_content('.puzzle.complete'))
+    done_text = await page.text_content('.puzzle.complete')
+    check(f'{tag}: cipher solved, 2 stars after one mistake', '★★☆' in done_text)
+    check(f'{tag}: no stray "null" text on the result', 'null' not in done_text, done_text)
     # Jump ahead through the API to the lock and the grid
     for nid in ['w1-days', 'w1-garden']:
         await page.evaluate("""async ([nid, ans]) => {
@@ -163,6 +165,42 @@ async def run(p, mobile):
     await btn.click()
     check(f'{tag}: sound can be muted', await btn.get_attribute('aria-pressed') != before)
     await btn.click()
+
+
+    # Narration controls
+    await page.goto(BASE + '#/adventure/w1-light')
+    await page.wait_for_selector('.story')
+    has_speech = await page.evaluate("'speechSynthesis' in window")
+    if has_speech:
+        check(f'{tag}: scene has a Listen button for the story', await page.locator('.story .listen-btn').count() == 1)
+        check(f'{tag}: first scene shows the world prologue', await page.locator('.story .prologue p').count() == 2)
+
+    # Together: create a duel and see its code
+    await page.locator('.questnav a[data-section=together]').click()
+    await page.wait_for_selector('.together-grid')
+    await page.get_by_role('button', name='1 vs 1 duel').click()
+    await page.wait_for_selector('.challenge-code .code')
+    code = (await page.text_content('.challenge-code .code')).strip()
+    check(f'{tag}: duel created with a code', len(code) == 6, code)
+    await page.get_by_role('button', name='Play now').click()
+    await page.wait_for_selector('.qcard .timer')
+    check(f'{tag}: challenge game is timed', 'Question 1 of 7' in await page.text_content('.game-head'))
+    for i in range(7):
+        await answer_current(page)
+        await page.get_by_role('button', name='See results' if i == 6 else 'Next question').click()
+    await page.wait_for_selector('.summary')
+    await page.get_by_role('link', name='See the results').click()
+    await page.wait_for_selector('.results-board li')
+    check(f'{tag}: challenge results table shows your score', '(you)' in await page.text_content('.results-board'))
+
+    # Learn and characters
+    await page.locator('.questnav a[data-section=learn]').click()
+    await page.wait_for_selector('.mastery-grid')
+    check(f'{tag}: learning page shows 66 books', await page.locator('.mastery-tile').count() == 66)
+    check(f'{tag}: some books started', await page.locator('.mastery-tile.lvl-learner, .mastery-tile.lvl-bronze').count() >= 1)
+    await page.get_by_role('link', name='📖 Bible characters').click()
+    await page.wait_for_selector('h1:has-text("Bible characters")')
+    check(f'{tag}: character encyclopedia opens', True)
 
     # Rewards
     await page.goto(BASE + '#/rewards')
@@ -219,6 +257,9 @@ async def run(p, mobile):
         await page.goto(BASE + '#/admin/settings')
         await page.wait_for_selector('.settings-grid input')
         check(f'{tag}: economy settings form', await page.locator('.settings-grid input').count() >= 20)
+        await page.goto(BASE + '#/admin/tournaments')
+        await page.wait_for_selector('input[type=datetime-local]')
+        check(f'{tag}: admin tournaments form', await page.locator('input[type=datetime-local]').count() == 2)
         await page.goto(BASE + '#/admin/new')
         await page.wait_for_selector('text=Save for review')
         n = await page.locator('.admin-body fieldset').count()

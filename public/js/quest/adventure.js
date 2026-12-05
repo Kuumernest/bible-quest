@@ -1,14 +1,16 @@
 // Adventure screens: the world map, scenes with their puzzles, and the satchel.
 
 import { el, toast } from '../util.js';
+import { put } from './put.js';
 import * as api from './api.js';
 import { play } from './sound.js';
+import * as narr from './narrate.js';
 
 const STAR = (n, of = 3) => '★'.repeat(n) + '☆'.repeat(of - n);
 
 function page(main, title, ...children) {
   document.title = `${title} · Bible Quest`;
-  main.replaceChildren(el('div', { class: 'quest adventure' }, ...children));
+  put(main, el('div', { class: 'quest adventure' }, ...children));
 }
 
 // ---------- Map ----------
@@ -33,23 +35,28 @@ export async function map(main, worldArg) {
 
   let body;
   if (world.soon) {
-    body = el('section', { class: 'parchment' }, el('h2', { text: `${world.icon} ${world.name}` }), el('p', { text: world.about }),
+    body = el('section', { class: 'map-sky' }, el('h2', { text: `${world.icon} ${world.name}` }), el('p', { text: world.about }),
       el('p', { class: 'muted', text: 'This world is not written yet. It will open in a later update.' }));
   } else {
     const path = el('ol', { class: 'trail' }, ...world.nodes.map((n, i) => {
-      const cls = `stop ${n.status}${n.boss ? ' boss' : ''} pos${i % 4}`;
+      const cls = `stop ${n.status}${n.boss ? ' boss' : ''}${n.secret ? ' secret' : ''} pos${i % 4}`;
+      const closed = n.status === 'locked' || n.status === 'hidden';
       const inner = [
-        el('span', { class: 'stop-dot', 'aria-hidden': 'true', text: n.status === 'locked' ? '🔒' : n.icon }),
+        el('span', { class: 'stop-dot', 'aria-hidden': 'true', text: n.status === 'locked' ? '🔒' : n.status === 'hidden' ? '?' : n.icon }),
         el('span', { class: 'stop-label' }, el('strong', { text: n.title }), el('span', { class: 'small muted', text: n.place }),
           n.status === 'done' ? el('span', { class: 'stars', 'aria-label': `${n.stars} of 3 stars`, text: STAR(n.stars) }) : null,
+          n.secret && !closed ? el('span', { class: 'small', text: '✦ secret level' }) : null,
           n.treasure !== undefined && n.status !== 'locked' ? el('span', { class: 'small', text: n.treasure ? '💎 treasure found' : '💎 a treasure is hidden here' }) : null),
       ];
       return el('li', { class: cls },
-        n.status === 'locked' ? el('div', { class: 'stop-btn', 'aria-disabled': 'true' }, ...inner)
+        closed ? el('div', { class: 'stop-btn', 'aria-disabled': 'true' }, ...inner)
           : el('a', { class: 'stop-btn', href: `#/adventure/${n.id}`, 'aria-current': n.id === o.next ? 'step' : undefined }, ...inner));
     }));
-    body = el('section', { class: 'parchment' },
-      el('h2', { text: `${world.icon} ${world.name}` }), el('p', { class: 'muted', text: world.about }),
+    const auto = narr.supported() ? el('label', { class: 'check small' }, el('input', { type: 'checkbox', checked: narr.autoOn(), onchange: (e) => narr.setAuto(e.target.checked) }), ' Read stories aloud automatically') : null;
+    body = el('section', { class: 'map-sky' },
+      el('h2', { text: `${world.icon} ${world.name}` }), el('p', { text: world.about }),
+      world.intro ? el('div', { class: 'world-intro' }, ...world.intro.map((t) => el('p', { text: t }))) : null,
+      el('div', { class: 'quick' }, narr.listenButton(el, () => [`World ${world.id}. ${world.name}.`, ...(world.intro || [])], 'Hear the story of this world'), auto),
       !world.open ? el('p', { text: 'Finish the trial at the end of the world before this one to open it.' }) : null,
       path);
   }
@@ -65,7 +72,44 @@ export async function map(main, worldArg) {
       el('span', { class: 'small muted', text: `${o.stars} of ${o.maxStars} stars` }),
       o.next ? el('a', { class: 'btn btn-primary', href: `#/adventure/${o.next}`, text: 'Continue the journey' }) : null),
     tabs, body, satchel);
+  const trail = main.querySelector('.trail');
+  if (trail) {
+    drawRoad(trail);
+    const redraw = () => { if (trail.isConnected) drawRoad(trail); else window.removeEventListener('resize', redraw); };
+    window.addEventListener('resize', redraw);
+  }
   main.querySelector('.stop-btn[aria-current]')?.scrollIntoView({ block: 'center' });
+}
+
+// A winding road through the lamp of every place; lit up to the furthest place reached.
+function drawRoad(trail) {
+  trail.querySelector('svg.road')?.remove();
+  const box = trail.getBoundingClientRect();
+  const pts = [...trail.querySelectorAll('.stop-dot')].map((d) => {
+    const r = d.getBoundingClientRect();
+    return [r.left - box.left + r.width / 2, r.top - box.top + r.height / 2];
+  });
+  if (pts.length < 2) return;
+  const curve = (list) => list.reduce((acc, [x, y], i) => {
+    if (!i) return `M ${x} ${y}`;
+    const [px, py] = list[i - 1];
+    const my = (py + y) / 2;
+    return `${acc} C ${px} ${my}, ${x} ${my}, ${x} ${y}`;
+  }, '');
+  const stops = [...trail.querySelectorAll('.stop')];
+  const reached = stops.reduce((n, s, i) => (s.classList.contains('locked') || s.classList.contains('hidden') ? n : i), 0);
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'road');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const [cls, list] of [['road-base', pts], ['road-lit', pts.slice(0, reached + 1)]]) {
+    if (list.length < 2) continue;
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('class', cls);
+    path.setAttribute('d', curve(list));
+    svg.append(path);
+  }
+  trail.prepend(svg);
 }
 
 // ---------- Scene ----------
@@ -90,10 +134,16 @@ function render(main, s) {
   const head = el('div', { class: 'scene-head' },
     el('a', { href: `#/adventure/world/${s.world.id}`, class: 'btn-link', text: `← ${s.world.icon} ${s.world.name}` }),
     el('h1', {}, el('span', { 'aria-hidden': 'true', text: `${s.icon} ` }), s.title),
+    s.secret ? el('p', { class: 'small', text: '✦ A secret level, opened by the treasure you found.' }) : null,
     el('p', { class: 'muted', text: s.place }));
+  const lines = () => [`${s.title}. ${s.place}.`, ...(s.worldIntro || []), ...s.story];
   page(main, s.title, head,
-    el('section', { class: 'parchment story' }, ...s.story.map((t) => el('p', { text: t }))),
+    el('section', { class: 'parchment story' },
+      el('div', { class: 'story-tools' }, narr.listenButton(el, lines, 'Listen')),
+      s.worldIntro ? el('div', { class: 'prologue' }, ...s.worldIntro.map((t) => el('p', { text: t }))) : null,
+      ...s.story.map((t) => el('p', { text: t }))),
     passage, puzzleBox);
+  if (narr.autoOn() && !s.finishedRun) setTimeout(() => narr.narrate(lines()), 300);
   if (s.finishedRun) return showComplete(puzzleBox, s, null);
   drawPuzzle(puzzleBox, s, main);
 }
@@ -131,7 +181,7 @@ function drawPuzzle(box, s, main) {
     if (r.lives !== undefined) s.lives = r.lives;
     if (r.failed) {
       play('fail');
-      box.replaceChildren(el('h2', { text: 'The trial is lost, for now' }), el('p', { text: r.message }),
+      put(box, el('h2', { text: 'The trial is lost, for now' }), el('p', { text: r.message }),
         el('div', { class: 'quick' }, el('a', { class: 'btn btn-primary', href: '#/rewards', text: 'Get lives' }), el('a', { class: 'btn', href: '#/adventure', text: 'Back to the map' })));
       return null;
     }
@@ -158,7 +208,7 @@ function drawPuzzle(box, s, main) {
   }
 
   const widget = WIDGETS[p.type](p, submit, status, s);
-  box.replaceChildren(header, el('h2', { class: 'qtext', text: p.prompt }), widget, status, el('div', { class: 'quick hints' }, hintBtn));
+  put(box, header, el('h2', { class: 'qtext', text: p.prompt }), widget, status, el('div', { class: 'quick hints' }, hintBtn));
 }
 
 // ---------- Puzzle widgets ----------
@@ -172,11 +222,11 @@ const WIDGETS = {
     const tiles = el('div', { class: 'lock-tiles' });
     const go = el('button', { type: 'button', class: 'btn btn-primary', text: 'Open the lock' });
     const draw = () => {
-      row.replaceChildren(...slots.map((x, i) => el('button', {
+      put(row, ...slots.map((x, i) => el('button', {
         type: 'button', class: `slot${x?.fixed ? ' fixed' : ''}`, 'aria-label': x ? `Letter ${x.c}, tap to remove` : `Empty letter ${i + 1}`,
         text: x?.c || '', disabled: !x || x.fixed, onclick: () => { used.delete(x.t); slots[i] = null; draw(); },
       })));
-      tiles.replaceChildren(...p.tiles.map((c, t) => el('button', {
+      put(tiles, ...p.tiles.map((c, t) => el('button', {
         type: 'button', class: 'tile', text: c, disabled: used.has(t),
         onclick: () => { const i = slots.findIndex((x) => !x); if (i < 0) return; play('pick'); slots[i] = { c, t }; used.add(t); draw(); },
       })));
@@ -225,7 +275,7 @@ const WIDGETS = {
       draw(j, d);
     };
     const draw = (focusIndex, d) => {
-      ol.replaceChildren(...list.map((id, i) => {
+      put(ol, ...list.map((id, i) => {
         const fixed = fixedIds.has(id);
         return el('li', { class: `order-item${fixed ? ' fixed' : ''}` },
           el('span', { class: 'order-n', text: String(i + 1) }),
@@ -249,12 +299,12 @@ const WIDGETS = {
     const fixed = new Set(Object.keys(p.revealed).map(Number));
     const numberOf = (leftId) => p.lefts.findIndex((l) => l.id === leftId) + 1;
     const draw = () => {
-      lefts.replaceChildren(el('div', { class: 'small muted', text: p.left }), ...p.lefts.map((l) => el('button', {
+      put(lefts, el('div', { class: 'small muted', text: p.left }), ...p.lefts.map((l) => el('button', {
         type: 'button', class: `match-item${pick === l.id ? ' picked' : ''}${pairs[l.id] !== undefined ? ' paired' : ''}`, disabled: fixed.has(l.id),
         'aria-pressed': pick === l.id ? 'true' : 'false',
         onclick: () => { play('pick'); pick = pick === l.id ? null : l.id; draw(); },
       }, el('span', { class: 'badge-n', text: String(numberOf(l.id)) }), l.text)));
-      rights.replaceChildren(el('div', { class: 'small muted', text: p.right }), ...p.rights.map((r) => {
+      put(rights, el('div', { class: 'small muted', text: p.right }), ...p.rights.map((r) => {
         const owner = Object.keys(pairs).find((k) => pairs[k] === r.id);
         return el('button', {
           type: 'button', class: `match-item${owner !== undefined ? ' paired' : ''}`, disabled: owner !== undefined && fixed.has(+owner),
@@ -289,13 +339,13 @@ const WIDGETS = {
       return false;
     };
     const draw = () => {
-      g.replaceChildren(...p.rows.flatMap((row, r) => [...row].map((ch, c) => el('button', {
+      put(g, ...p.rows.flatMap((row, r) => [...row].map((ch, c) => el('button', {
         type: 'button',
         class: `cell${state.cells.some((x) => inLine(x, r, c)) ? ' found' : ''}${state.secret && inLine(state.secret, r, c) ? ' secret' : ''}${start && start[0] === r && start[1] === c ? ' start' : ''}${p.hintCells.some(([hr, hc]) => hr === r && hc === c) ? ' hinted' : ''}`,
         text: ch, 'aria-label': `${ch}, row ${r + 1}, column ${c + 1}`,
         onclick: () => pickCell(r, c),
       }))));
-      wordList.replaceChildren(...p.words.map((w) => el('li', { class: state.found.includes(w) ? 'done' : '', text: w })),
+      put(wordList, ...p.words.map((w) => el('li', { class: state.found.includes(w) ? 'done' : '', text: w })),
         p.secret ? el('li', { class: state.secret ? 'done secret-word' : 'secret-word', text: state.secret ? '💎 found!' : `💎 ${'_ '.repeat(p.secret.length).trim()}` }) : null);
     };
     async function pickCell(r, c) {
@@ -337,7 +387,7 @@ function treasure(t) {
 function showComplete(box, s, c) {
   const next = c?.next;
   box.classList.add('complete');
-  box.replaceChildren(
+  put(box, 
     el('h2', { text: s.boss ? '🏆 Trial complete!' : '✨ Solved!' }),
     c ? el('p', { class: 'stars big', 'aria-label': `${c.stars} of 3 stars`, text: STAR(c.stars) }) : el('p', { class: 'stars big', text: STAR(s.stars) }),
     c ? el('p', { text: c.xp ? `+${c.xp} XP, +${c.coins} coins` : 'You have solved this place before, so there is no new reward. Your best stars are kept.' }) : null,

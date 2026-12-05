@@ -2,8 +2,9 @@
 // needs an empty D1 database bound as DB.
 
 import WHO from './data/who-am-i.json';
+import { SOCIAL_SCHEMA } from './social.js';
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
@@ -80,7 +81,7 @@ export async function migrate(db) {
     version = row ? parseInt(row.v, 10) : 0;
   } catch { version = 0; }
   if (version < SCHEMA_VERSION) {
-    const statements = SCHEMA.split(';').map((s) => s.trim()).filter(Boolean).map((s) => db.prepare(s));
+    const statements = (SCHEMA + SOCIAL_SCHEMA).split(';').map((s) => s.trim()).filter(Boolean).map((s) => db.prepare(s));
     await db.batch(statements);
     const now = Date.now();
     const seed = WHO.map((c) => db.prepare(

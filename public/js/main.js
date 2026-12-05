@@ -12,6 +12,8 @@ import { admin as questAdmin } from './quest/admin.js';
 import * as questApi from './quest/api.js';
 import * as adventure from './quest/adventure.js';
 import * as sound from './quest/sound.js';
+import * as together from './quest/together.js';
+import * as learn from './quest/learn.js';
 
 const main = $('#main');
 const left = $('#left');
@@ -179,7 +181,7 @@ app.go = (target) => {
   if (midOrNarrow.matches) openLeft(false);
 };
 
-const QUEST_ROUTES = ['home', 'play', 'rewards', 'profile', 'account', 'admin', 'adventure'];
+const QUEST_ROUTES = ['home', 'play', 'rewards', 'profile', 'account', 'admin', 'adventure', 'together', 'challenge', 'league', 'learn', 'characters'];
 
 function parseRoute() {
   const [hashPath, queryText = ''] = location.hash.split('?');
@@ -207,7 +209,8 @@ function parseRoute() {
 
 function syncQuestNav(r) {
   document.body.classList.toggle('questing', !!r.quest);
-  const section = r.quest ? (r.name === 'account' ? 'profile' : r.name) : r.name === 'lexicon' ? 'lexicon' : 'bible';
+  const map = { account: 'profile', rewards: 'profile', challenge: 'together', league: 'together', characters: 'learn' };
+  const section = r.quest ? (map[r.name] || r.name) : r.name === 'lexicon' ? 'learn' : 'bible';
   document.querySelectorAll('.questnav a').forEach((a) => {
     if (a.dataset.section === section) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -254,6 +257,11 @@ async function onRoute() {
     case 'corrections': await views.correctionsView(main); break;
     case 'collection': await views.collection(main, r.args[0]); break;
     case 'home': await quest.home(main); break;
+    case 'together': await together.together(main); break;
+    case 'challenge': await together.challenge(main, r.args[0]); break;
+    case 'league': await together.league(main, r.args[0]); break;
+    case 'learn': await learn.learning(main); break;
+    case 'characters': await learn.characters(main); break;
     case 'adventure':
       if (!r.args[0]) await adventure.map(main);
       else if (r.args[0] === 'world') await adventure.map(main, r.args[1]);
@@ -340,3 +348,8 @@ async function start() {
 }
 
 start();
+
+// Installable app and offline reading. Not on localhost, where it would hide code changes.
+if ('serviceWorker' in navigator && !/^(localhost|127\.)/.test(location.hostname)) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}

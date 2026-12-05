@@ -37,13 +37,21 @@ export const SETTING_LIMITS = {
   hint_remove_two: [0, 10000], hint_scripture: [0, 10000], hint_time: [0, 10000], hint_adventure: [0, 10000], daily_refill: [0, 1],
 };
 
+let settingsCache = null;
+let settingsAt = 0;
+export function clearSettingsCache() { settingsCache = null; }
+
 export async function loadSettings(db) {
+  // Settings change rarely; keep them for 30 seconds per server instance.
+  if (settingsCache && Date.now() - settingsAt < 30000) return structuredClone(settingsCache);
   const { results } = await db.prepare('SELECT k, v FROM settings').all();
   const cfg = structuredClone(DEFAULTS);
   for (const r of results) {
     try { cfg[r.k] = JSON.parse(r.v); } catch { /* ignore a bad row */ }
   }
-  return cfg;
+  settingsCache = cfg;
+  settingsAt = Date.now();
+  return structuredClone(cfg);
 }
 
 export function validateSetting(k, v) {
@@ -284,8 +292,9 @@ export const BADGES = [
   { id: 'faithful-reviewer', name: 'Faithful Reviewer', text: 'Answer revision questions correctly', stat: 'revisions', tiers: [10, 50, 200, 500] },
   { id: 'bible-marathon', name: 'Bible Marathon', text: 'Keep a daily streak', stat: 'streak', tiers: [3, 7, 30, 100] },
   { id: 'book-explorer', name: 'Book Explorer', text: 'Answer correctly from different books', stat: 'books', tiers: [5, 20, 40, 66] },
-  { id: 'treasure-hunter', name: 'Treasure Hunter', text: 'Collect artifacts in the Adventure', stat: 'artifacts', tiers: [1, 3, 6] },
-  { id: 'pathfinder', name: 'Pathfinder', text: 'Complete places in the Adventure', stat: 'scenes', tiers: [5, 10, 21] },
+  { id: 'treasure-hunter', name: 'Treasure Hunter', text: 'Collect artifacts in the Adventure', stat: 'artifacts', tiers: [1, 10, 26] },
+  { id: 'pathfinder', name: 'Pathfinder', text: 'Complete places in the Adventure', stat: 'scenes', tiers: [10, 30, 72] },
+  { id: 'secret-seeker', name: 'Secret Seeker', text: 'Find the hidden places of the Adventure', stat: 'secrets', tiers: [1, 5, 9] },
   { id: 'mission-keeper', name: 'Mission Keeper', text: 'Complete daily missions', stat: 'missions', tiers: [5, 30, 100, 300] },
 ];
 export const TIER_NAMES = ['Bronze', 'Silver', 'Gold', 'Legendary'];

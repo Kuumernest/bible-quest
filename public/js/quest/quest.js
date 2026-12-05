@@ -1,6 +1,7 @@
 // Bible Quest screens: home, play, the game itself, rewards, profile and account.
 
 import { el, toast, copyText } from '../util.js';
+import { put } from './put.js';
 import * as api from './api.js';
 import { play as sfx } from './sound.js';
 
@@ -37,7 +38,7 @@ function errorBox(e, retry) {
 
 function page(main, title, ...children) {
   document.title = `${title} · Bible Quest`;
-  main.replaceChildren(el('div', { class: 'quest' }, ...children));
+  put(main, el('div', { class: 'quest' }, ...children));
 }
 
 // ---------- Status bar ----------
@@ -86,7 +87,8 @@ export async function home(main) {
   const quick = el('div', { class: 'quick' },
     cur ? el('a', { class: 'btn btn-primary', href: `#/play/${cur.mode}?resume=1`, text: `Continue ${cur.name}` }) : null,
     el('a', { class: `btn${m.dailyDone ? '' : ' btn-primary'}`, href: '#/play/daily', text: m.dailyDone ? '📅 Daily Challenge done' : '📅 Daily Challenge' }),
-    el('a', { class: 'btn', href: '#/play/rev', text: `🔁 Revision${m.reviewDue ? ` (${m.reviewDue} due)` : ''}` }));
+    el('a', { class: 'btn', href: '#/play/rev', text: `🔁 Revision${m.reviewDue ? ` (${m.reviewDue} due)` : ''}` }),
+    el('a', { class: 'btn', href: '#/together', text: '⚔️ Challenge a friend' }));
   const adv = m.adventure;
   const advCard = el('a', { class: 'adventure-card', href: adv.next ? `#/adventure/${adv.next}` : '#/adventure' },
     el('span', { class: 'adv-map', 'aria-hidden': 'true', text: '🗺️' }),
@@ -175,14 +177,14 @@ export async function play(main, mode, query) {
   runGame(main, g);
 }
 
-function runGame(main, g) {
+export function runGame(main, g) {
   const state = { g, q: g.question, picked: [], done: false, timer: null, baseSeconds: g.question.seconds || 0 };
   const head = el('div', { class: 'game-head' });
   const body = el('div', { class: 'game-body' });
   page(main, g.name, head, body);
   const refreshHead = () => {
     const m = api.me();
-    head.replaceChildren(
+    put(head, 
       el('a', { href: '#/', class: 'btn-link', text: '← Home', onclick: () => clearInterval(state.timer) }),
       el('strong', { text: `${MODE_ICON[g.mode] || ''} ${g.name}` }),
       el('span', { class: 'small', text: `Question ${state.q.index + 1} of ${state.q.total}` }),
@@ -213,6 +215,7 @@ function renderQuestion(state, body, refreshHead, show, main) {
     card.prepend(timerBar);
     const total = q.seconds * 1000;
     const step = () => {
+      if (!timerBar.isConnected) { clearInterval(state.timer); return; } // player left the game page
       const left = q.deadline - api.serverNow();
       timerBar.firstChild.style.width = `${Math.max(0, (left / total) * 100)}%`;
       const secs = Math.max(0, Math.ceil(left / 1000));
@@ -238,8 +241,8 @@ function renderQuestion(state, body, refreshHead, show, main) {
     const pool = el('div', { class: 'chunks' });
     const go = el('button', { type: 'button', class: 'btn btn-primary', text: 'Check', disabled: true, onclick: () => submit(state.picked.slice()) });
     const redraw = () => {
-      built.replaceChildren(...(state.picked.length ? state.picked.map((id) => el('span', { class: 'chip', text: q.chunks.find((c) => c.id === id).text })) : [el('span', { class: 'muted small', text: 'Tap the pieces in order.' })]));
-      pool.replaceChildren(...q.chunks.map((c) => el('button', { type: 'button', class: 'chip-btn', disabled: state.picked.includes(c.id), text: c.text, onclick: () => { state.picked.push(c.id); redraw(); } })));
+      put(built, ...(state.picked.length ? state.picked.map((id) => el('span', { class: 'chip', text: q.chunks.find((c) => c.id === id).text })) : [el('span', { class: 'muted small', text: 'Tap the pieces in order.' })]));
+      put(pool, ...q.chunks.map((c) => el('button', { type: 'button', class: 'chip-btn', disabled: state.picked.includes(c.id), text: c.text, onclick: () => { state.picked.push(c.id); redraw(); } })));
       go.disabled = state.picked.length !== q.chunks.length;
     };
     redraw();
@@ -272,7 +275,7 @@ function renderQuestion(state, body, refreshHead, show, main) {
     try { const r = await api.post('game/quit', { session: g.session }); summary(main, g, r.finished); } catch (x) { toast(x.message); }
   } }));
   card.append(hints);
-  body.replaceChildren(card);
+  put(body, card);
   card.querySelector('.answer:not([disabled]), .chip-btn')?.focus({ preventScroll: true });
 
   async function submit(answer) {
@@ -378,7 +381,8 @@ async function summary(main, g, f) {
       f.usedProtection ? el('p', { text: '🛡 Your free streak protection kept your streak going.' }) : null,
       f.streak ? el('p', { class: 'small muted', text: `Daily streak: ${f.streak}` }) : null,
       el('div', { class: 'quick' },
-        g.mode !== 'daily' && g.mode !== 'tutorial' ? el('a', { class: 'btn btn-primary', href: `#/play/${g.mode}?again=${Date.now()}`, text: 'Play again' }) : null,
+        f.challenge ? el('a', { class: 'btn btn-primary', href: `#/challenge/${f.challenge}?r=${Date.now()}`, text: 'See the results' }) : null,
+        !f.challenge && g.mode !== 'daily' && g.mode !== 'tutorial' ? el('a', { class: 'btn btn-primary', href: `#/play/${g.mode}?again=${Date.now()}`, text: 'Play again' }) : null,
         el('a', { class: `btn${g.mode === 'tutorial' ? ' btn-primary' : ''}`, href: '#/', text: 'Home' }),
         el('a', { class: 'btn', href: '#/play/rev', text: 'Revision' }))));
 }
@@ -439,6 +443,7 @@ export async function profile(main) {
   page(main, 'Profile',
     statusBar(m),
     el('h1', { text: p.name }),
+    el('div', { class: 'quick' }, el('a', { class: 'btn', href: '#/rewards', text: '🎁 Rewards and lives' }), el('a', { class: 'btn', href: '#/learn', text: '📈 Your learning' }), installButton()),
     el('p', { class: 'muted', text: `${p.rank.name} · ${p.xp.toLocaleString()} XP · ${p.mastered} mastered · playing since ${new Date(p.since).toLocaleDateString()}` }),
     el('section', { class: 'card' }, el('h2', { text: 'Ranks' }),
       el('ol', { class: 'ranks' }, ...p.ranks.map((r, i) => el('li', { class: i === p.rank.index ? 'current' : i < p.rank.index ? 'past' : '' },
@@ -457,6 +462,18 @@ export async function profile(main) {
     p.games.length ? el('section', { class: 'card' }, el('h2', { text: 'Recent games' }),
       el('ul', {}, ...p.games.map((x) => el('li', { text: `${new Date(x.at).toLocaleString()}: ${x.name}, ${x.correct}/${x.total}${x.perfect ? ' (perfect)' : ''}${x.win === true ? ', won' : x.win === false ? ', lost' : ''}${x.result === 'out_of_lives' ? ', out of lives' : ''}` })))) : null,
     accountCard(main, m));
+}
+
+// The browser's "install app" offer, saved when it arrives.
+let installEvent = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; });
+function installButton() {
+  const standalone = window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone) return null;
+  return el('button', { type: 'button', class: 'btn', text: '📲 Install the app', onclick: async () => {
+    if (installEvent) { installEvent.prompt(); await installEvent.userChoice; installEvent = null; return; }
+    toast(/iphone|ipad/i.test(navigator.userAgent) ? 'In Safari, tap Share, then Add to Home Screen.' : 'Use your browser menu and choose Install app or Add to Home screen.');
+  } });
 }
 
 function accountCard(main, m) {

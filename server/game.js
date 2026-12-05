@@ -19,6 +19,7 @@ export const MODES = {
   cs: { name: 'Complete the Scripture', about: 'Fill in the missing word.', n: 10 },
   sc: { name: 'Scripture Scramble', about: 'Put the pieces of the verse back in order.', n: 5 },
   we: { name: 'Word Explorer', about: 'Learn the Hebrew and Greek words behind the KJV.', n: 10 },
+  challenge: { name: 'Challenge', about: 'A shared set of questions. Everyone gets the same ones.', n: 7, hidden: true },
   daily: { name: 'Daily Challenge', about: 'Ten questions, the same for everyone today. Once a day.', n: 10 },
   rev: { name: 'Revision', about: 'Questions you missed come back here until you know them.', n: 10 },
   tutorial: { name: 'Tutorial', about: 'Three practice questions. No lives used.', n: 3 },
@@ -63,17 +64,18 @@ function view(s, data, i, cfg) {
   if (q.kind === 'wai') extra.moreClues = q.shown < q.clues.length;
   if (q.removed?.length) extra.removed = q.removed;
   if (q.hintText) extra.hint = q.hintText;
-  if (s.mode === 'showdown') {
-    extra.seconds = cfg.showdown_seconds + (q.ext || 0);
+  const base = data.seconds || (s.mode === 'showdown' ? cfg.showdown_seconds : 0);
+  if (base) {
+    extra.seconds = base + (q.ext || 0);
     extra.deadline = data.served + extra.seconds * 1000;
   }
   return publicView(q, extra);
 }
 
-export async function start(db, user, cfg, now, mode) {
-  const M = MODES[mode];
+export async function start(db, user, cfg, now, mode, fixed = null) {
+  const M = fixed ? { name: fixed.name, n: fixed.ids.length } : MODES[mode];
   if (!M) fail(400, 'bad_mode', 'Unknown game mode.');
-  const cost = cfg.life_cost[mode] ? 1 : 0;
+  const cost = fixed ? 0 : cfg.life_cost[mode] ? 1 : 0;
   const lives = await getLives(db, user.id, cfg, now);
   if (cost && lives.lives < 1) fail(409, 'no_lives', 'You have no lives left. Wait for one to come back, use the daily refill, or buy one with coins.', { next: lives.next });
 
@@ -97,7 +99,9 @@ export async function start(db, user, cfg, now, mode) {
   const rnd = mode === 'daily' ? seeded(`daily|${day}`) : Math.random;
   let ids = [];
 
-  if (['cs', 'fr', 'sc', 'we'].includes(mode)) {
+  if (fixed) {
+    ids = fixed.ids;
+  } else if (['cs', 'fr', 'sc', 'we'].includes(mode)) {
     ids = chooseIds(mode, tier, M.n, exclude, rnd);
     if (ids.length < M.n) ids = ids.concat(chooseIds(mode, tier, M.n - ids.length, new Set([...disabled, ...ids]), rnd));
   } else if (mode === 'showdown') {
@@ -137,13 +141,13 @@ export async function start(db, user, cfg, now, mode) {
   }
   if (!qs.length) fail(409, 'no_questions', 'No questions are available for this mode right now.');
 
-  const data = { qs, tier, cost, served: now, results: [], ai: null, score: 0, aiScore: 0 };
+  const data = { qs, tier, cost, served: now, results: [], ai: null, score: 0, aiScore: 0, seconds: fixed ? fixed.seconds : (mode === 'showdown' ? cfg.showdown_seconds : 0), challenge: fixed?.challenge, name: M.name };
   if (mode === 'showdown') {
     const r = seeded(sid);
     data.ai = qs.map(() => ({ correct: r() < AI_SKILL[tier], ms: Math.round(3000 + r() * 9000) }));
   }
   await db.prepare('INSERT INTO game_sessions (id, user_id, mode, data, started) VALUES (?, ?, ?, ?, ?)').bind(sid, user.id, mode, JSON.stringify(data), now).run();
-  return { session: sid, mode, name: M.name, lifeCost: cost, question: view({ mode }, data, 0, cfg) };
+  return { session: sid, mode, name: M.name, lifeCost: cost, challenge: fixed?.challenge, question: view({ mode }, data, 0, cfg) };
 }
 
 async function loadSession(db, user, sid) {
@@ -156,7 +160,7 @@ export async function current(db, user, cfg) {
   const s = await db.prepare('SELECT * FROM game_sessions WHERE user_id = ? AND finished IS NULL ORDER BY started DESC LIMIT 1').bind(user.id).first();
   if (!s) return null;
   const data = JSON.parse(s.data);
-  return { session: s.id, mode: s.mode, name: MODES[s.mode].name, lifeCost: data.cost, question: view(s, data, s.idx, cfg) };
+  return { session: s.id, mode: s.mode, name: data.name || MODES[s.mode].name, lifeCost: data.cost, challenge: data.challenge, question: view(s, data, s.idx, cfg) };
 }
 
 function hintFor(q) {
@@ -197,9 +201,9 @@ export async function hint(db, user, cfg, now, body) {
     q.hinted = true;
     price = cfg.hint_scripture;
   } else if (type === 'time') {
-    if (s.mode !== 'showdown') fail(400, 'bad_hint', 'Extra time is for Bible Showdown.');
+    if (!data.seconds && s.mode !== 'showdown') fail(400, 'bad_hint', 'Extra time is for timed games.');
     if (q.ext) fail(409, 'used', 'Already used on this question.');
-    if (now > data.served + cfg.showdown_seconds * 1000) fail(409, 'too_late', 'Time is already up.');
+    if (now > data.served + (data.seconds || cfg.showdown_seconds) * 1000) fail(409, 'too_late', 'Time is already up.');
     q.ext = 10;
     q.hinted = true;
     price = cfg.hint_time;
@@ -229,8 +233,9 @@ export async function answer(db, user, cfg, now, body, haveWai) {
 
   const q = data.qs[idx];
   let timedOut = false;
-  if (s.mode === 'showdown') {
-    const limit = data.served + (cfg.showdown_seconds + (q.ext || 0)) * 1000 + 3000;
+  const base = data.seconds || (s.mode === 'showdown' ? cfg.showdown_seconds : 0);
+  if (base) {
+    const limit = data.served + (base + (q.ext || 0)) * 1000 + 3000;
     if (now > limit || body.answer === null) timedOut = true;
   }
   const correct = !timedOut && check(q, body.answer);
@@ -245,18 +250,17 @@ export async function answer(db, user, cfg, now, body, haveWai) {
       xp = cfg.xp_correct + (q.hinted ? 0 : cfg.xp_no_hint);
       coins = cfg.coins_correct;
       if (q.kind === 'wai') xp += (q.clues.length - q.shown) * cfg.wai_clue_bonus;
-      if (s.mode === 'showdown') {
-        const left = Math.max(0, data.served + (cfg.showdown_seconds + (q.ext || 0)) * 1000 - now);
-        speed = Math.round((left / ((cfg.showdown_seconds + (q.ext || 0)) * 1000)) * cfg.showdown_speed_max);
+      if (base) {
+        const left = Math.max(0, data.served + (base + (q.ext || 0)) * 1000 - now);
+        speed = Math.round((left / ((base + (q.ext || 0)) * 1000)) * cfg.showdown_speed_max);
         xp += speed;
       }
     }
   }
   let ai = null;
+  if (base) data.score += correct ? 10 + speed : 0;
   if (data.ai) {
     ai = data.ai[idx];
-    const pts = correct ? 10 + speed : 0;
-    data.score += pts;
     data.aiScore += ai.correct ? 10 + Math.round(((cfg.showdown_seconds * 1000 - ai.ms) / (cfg.showdown_seconds * 1000)) * cfg.showdown_speed_max) : 0;
   }
 
@@ -338,6 +342,10 @@ export async function finish(db, user, cfg, now, sid, reason, haveWai) {
     const coins = cfg.coins_complete + (win ? cfg.showdown_win_coins : 0);
     stmts.push(...rewardStmts(db, user.id, `fin:${s.id}`, coins, xp, `${MODES[s.mode].name}: finished${perfect ? ', perfect' : ''}${win ? ', won' : ''}`, now));
   }
+  if (data.challenge) {
+    stmts.push(db.prepare('UPDATE challenge_entries SET score = ?, correct = ?, finished_at = ? WHERE challenge_id = ? AND user_id = ? AND finished_at IS NULL')
+      .bind(data.score, correct, now, data.challenge, user.id));
+  }
   if (s.mode !== 'tutorial') {
     stmts.push(db.prepare('UPDATE stats SET games = games + 1, perfect = perfect + ?, wins = wins + ?, losses = losses + ? WHERE user_id = ?')
       .bind(perfect ? 1 : 0, win === true ? 1 : 0, win === false ? 1 : 0, user.id));
@@ -357,10 +365,11 @@ export async function finish(db, user, cfg, now, sid, reason, haveWai) {
     ...stats, books: stats.books ? stats.books.split(',').length : 0, mastered, streak: me.streak,
     artifacts: (await db.prepare('SELECT COUNT(*) AS n FROM artifacts WHERE user_id = ?').bind(user.id).first()).n,
     scenes: (await db.prepare('SELECT COUNT(*) AS n FROM adv_progress WHERE user_id = ? AND completed_at IS NOT NULL').bind(user.id).first()).n,
+    secrets: (await db.prepare("SELECT COUNT(*) AS n FROM adv_progress WHERE user_id = ? AND completed_at IS NOT NULL AND node LIKE '%-secret'").bind(user.id).first()).n,
   }, now);
   const rank = rankFor(me.xp, mastered, cfg);
   return {
-    ...summary, xp: totals.xp, coins: totals.coins, missions, badges,
+    ...summary, challenge: data.challenge, xp: totals.xp, coins: totals.coins, missions, badges,
     streak: me.streak, usedProtection: st?.usedProtection || false,
     rankUp: rank.index > rank0.index ? rank.name : null,
   };
