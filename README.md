@@ -6,6 +6,31 @@ It is a static site with no runtime dependencies. Personal study data stays in t
 
 Bible Quest is a learning game built on top of it. The game needs a small server (Cloudflare Pages Functions with a D1 database); the Bible reader works with or without it.
 
+## Commentaries and read-aloud (in the Bible reader)
+
+**Commentaries.** Select a verse and choose Commentaries (or open the verse panel) to read notes from ten public-domain writers, each labelled with their tradition and dates:
+
+| Writer | Tradition | Years | Covers |
+|---|---|---|---|
+| Thomas Aquinas, Catena Aurea | Church Fathers, compiled by a Catholic theologian | c. 1263, English 1841 | the four Gospels |
+| Martin Luther | Lutheran | 1520s to 1540s | selected passages |
+| John Calvin, Commentaries | Reformed | 1540 to 1564 | 48 books |
+| Geneva Bible notes | Reformed (Reformation era) | 1560 to 1599 | 63 books |
+| Matthew Henry, Concise Commentary | Puritan / Presbyterian | 1706 to 1721 | whole Bible |
+| John Wesley, Explanatory Notes | Methodist | 1755 to 1766 | whole Bible |
+| Adam Clarke, Commentary | Wesleyan-Arminian | 1810 to 1826 | whole Bible |
+| Jamieson, Fausset and Brown | Evangelical | 1871 | whole Bible |
+| C. H. Spurgeon, The Treasury of David | Baptist | 1865 to 1885 | Psalms |
+| Scofield Reference Notes | Dispensational | 1917 | 65 books |
+
+Readers can switch writers off. A note written on the first verse of a passage is shown for every verse up to the next note, with the verses it covers. The Traditions compared page (in Tools) shows what each writer says on twelve passages that traditions are known to read differently, such as Matthew 16:18, John 6:53, Acts 2:38, Romans 9:13, James 2:24 and Revelation 20:2. The writers are quoted in their own words; the site adds no summary or verdict. Not represented: Eastern Orthodox and Jewish commentary and modern scholarship, because no public-domain English editions with verse-by-verse data were available.
+
+The text comes from the CrossWire Bible Society's SWORD modules (public domain). `scripts/build-commentary.py` downloads them, converts the markup to plain text with links and italics, and writes `public/data/commentary/` (about 91,600 notes, 124 MB in 512 files). Run it with `pip install pysword` then `python3 scripts/build-commentary.py`.
+
+**Read aloud.** Every chapter has a Read aloud button. It reads the chapter name and then each verse, highlights the verse being read and keeps it in view, and can carry on into the next chapter. Pause, resume, stop, four speeds and a choice of voice. Reading starts from the selected verse if one is selected. Commentary notes have their own Listen button. It uses the speech voice built into the browser or phone, so the voice differs between devices.
+
+**Study site.** `python3 scripts/make-study-site.py <folder>` writes a copy with the reader only (no game, no server code), named KJV Word Explorer, with its upload script pointed at the bible-study repository.
+
 ## Bible Quest
 
 **Adventure.** The main way to play. A night-sky map of nine worlds, Genesis to Revelation: The Beginning, The Patriarchs, The Exodus, The Promised Land, Kings and Kingdoms, The Prophets, The Life of Jesus, The Early Church and Revelation. 54 scenes, 9 trials and 9 secret levels (72 places), with 26 artifacts to collect. Each scene has a short story, the KJV passage to read, and a puzzle solved from that passage:
@@ -218,12 +243,15 @@ server/                      Bible Quest server
 scripts/
   build-data.mjs             downloads pinned sources and builds public/data
   build-quest.mjs            builds the game's question pool and checks Who Am I? clues
+  build-commentary.py        builds the commentaries from CrossWire SWORD modules
+  make-study-site.py         makes the reader-only copy for the bible-study site
   check.mjs                  data checks
   serve.mjs                  local server
   lib/                       parsers and alignment
 tests/ui_test.py             browser tests (reader)
 tests/api_test.mjs           game server tests
 tests/quest_ui_test.py       browser tests (game)
+tests/commentary_test.py     browser tests (commentaries, traditions page, read-aloud)
 tools/verification/          scripts behind the data-source report
 docs/                        data-source report and text comparison
 ```

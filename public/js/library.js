@@ -130,6 +130,7 @@ function tools(body) {
   const s = store.get();
   body.append(el('h2', { text: 'Study tools' }), el('ul', { class: 'list' },
     link('#/plans', 'Reading plans', s.plan ? 'Plan in progress' : 'Read through the Bible on a schedule'),
+    link('#/traditions', 'Traditions compared', 'What writers of different traditions say on disputed passages'),
     link('#/compare', 'Verse comparison', plural(s.compare.length, 'verse') + ' selected'),
     link('#/dictionary', 'Bible dictionary', 'Easton\'s Bible Dictionary (1897)'),
     link('#/lexicon', 'Hebrew and Greek dictionary', 'Search by English, Strong\'s number or original word'),

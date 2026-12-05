@@ -483,3 +483,31 @@ fieldset.card { margin: 0; }
   .questnav a { padding: 0.25rem 0.25rem; font-size: 0.64rem; }
   .tools #soundBtn { display: inline-block !important; }
 }
+
+/* Read aloud */
+.read-box:empty { display: none; }
+.read-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0 0 0.8rem; }
+.read-controls select { max-width: 12rem; }
+.verse.reading { background: var(--accent-soft); border-radius: 0.4rem; box-shadow: -4px 0 0 var(--accent); }
+
+/* Commentaries */
+.commentaries .cm-item { border: 1px solid var(--border); border-radius: 0.6rem; padding: 0.5rem 0.7rem; margin: 0.4rem 0; background: var(--card); }
+.commentaries summary { cursor: pointer; }
+.cm-author { font-weight: 700; }
+.cm-meta { color: var(--muted); font-size: 0.85rem; }
+.cm-text { font-family: var(--serif); line-height: 1.6; font-size: 0.97rem; }
+.cm-text p { margin: 0.5rem 0; }
+.cm-tools { display: flex; gap: 0.8rem; }
+.cm-filter { margin: 0.5rem 0; }
+.cm-check { display: block; padding: 0.15rem 0; font-size: 0.9rem; }
+.trad-verse { font-family: var(--serif); font-size: 1.15rem; border-left: 3px solid var(--accent); padding: 0.4rem 0.9rem; margin: 0.6rem 0; }
+.trad-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 0.8rem; margin: 0.8rem 0; }
+.trad-card { border: 1px solid var(--border); border-radius: 0.8rem; padding: 0.8rem 1rem; background: var(--card); }
+.trad-card h3 { margin: 0; font-size: 1.05rem; }
+.trad-card .cm-meta { margin: 0.1rem 0 0.4rem; }
+
+/* Study site: the reader without the game */
+html[data-mode="reader"] .questnav { display: none !important; }
+@media (min-width: 1200px) { html[data-mode="reader"] .side.left { top: 3.6rem; height: calc(100vh - 3.6rem); } }
+@media (min-width: 900px) { html[data-mode="reader"] .side.right { top: 3.6rem; height: calc(100vh - 3.6rem); } }
+@media (max-width: 899px) { html[data-mode="reader"] body { padding-bottom: 0; } }

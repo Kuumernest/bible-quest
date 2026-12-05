@@ -5,6 +5,7 @@ import * as actions from './actions.js';
 import { showPopover, hidePopover } from './study.js';
 import { el, $, $$ } from './util.js';
 import { app } from './app.js';
+import * as readaloud from './readaloud.js';
 
 const LANG = { H: 'Hebrew', A: 'Aramaic', G: 'Greek' };
 const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -13,6 +14,7 @@ let renderId = 0;
 let hoverTimer = null;
 
 export const currentChapter = () => current;
+let pendingRead = false;
 
 export function neighbour(book, chapter, step) {
   const books = data.manifest.books;
@@ -33,11 +35,13 @@ export async function render(main, book, chapter, targetVerse) {
   const interToggle = el('input', { type: 'checkbox', checked: s.settings.interlinear });
   interToggle.addEventListener('change', () => { store.update((st) => { st.settings.interlinear = interToggle.checked; }); render(main, book, chapter); });
   const versesBox = el('div', { class: 'verses', lang: 'en' }, el('p', { class: 'loading', text: 'Loading…' }));
+  const readBox = el('div', { class: 'read-box' });
   const pagerBtn = (to, label, cls = 'btn') => el('button', { type: 'button', class: cls, disabled: !to, onclick: () => to && app.go({ book: to.book, chapter: to.chapter }) }, label);
   main.replaceChildren(
     el('div', { class: 'reader-head' },
       el('h1', { id: 'chapterTitle', text: `${b.name} ${chapter}` }),
       el('div', { class: 'reader-opts' }, el('label', {}, interToggle, 'Show original text'))),
+    readBox,
     versesBox,
     el('div', { class: 'pager' },
       pagerBtn(prev, `← ${prev ? `${data.bookById(prev.book).name} ${prev.chapter}` : 'Previous'}`),
@@ -60,6 +64,20 @@ export async function render(main, book, chapter, targetVerse) {
   verses.forEach((v, i) => frag.append(renderVerse(v, `${book}.${chapter}.${i + 1}`, i + 1, s.settings.interlinear)));
   versesBox.replaceChildren(frag);
   applyMarks();
+
+  // Read aloud: verse by verse, carrying on into the next chapter if chosen.
+  const readOpts = {
+    key: `${book}.${chapter}`, title: `${b.name}, chapter ${chapter}.`, box: versesBox,
+    getVerses: () => verses.map((v) => data.verseTokensText(v)),
+    onEnd: next ? () => { readaloud.markMoving(true); pendingRead = true; app.go({ book: next.book, chapter: next.chapter }); } : null,
+  };
+  const rc = readaloud.controls(readOpts);
+  if (rc) readBox.replaceChildren(rc);
+  if (pendingRead) {
+    pendingRead = false;
+    readaloud.markMoving(false);
+    readaloud.readChapter({ ...readOpts, verses: readOpts.getVerses() });
+  }
 
   store.update((st) => {
     st.history = [{ book, chapter, at: Date.now() }, ...st.history.filter((h) => !(h.book === book && h.chapter === chapter))].slice(0, 200);
@@ -203,6 +221,7 @@ function openMenu(btn, key) {
     el('div', { class: 'row' },
       item('Compare', () => actions.addToCompare(key)),
       item('Collection', () => actions.collectionDialog({ type: 'verse', ref: key }, data.formatRef(key))),
+      item('Commentaries', () => app.openVerse(key)),
       item('Cross references', () => app.openVerse(key))));
   menu._key = key;
   menu._opener = btn;

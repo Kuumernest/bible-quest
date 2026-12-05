@@ -7,6 +7,7 @@ import * as store from './store.js';
 import * as actions from './actions.js';
 import { el, $, richText, plural, toast } from './util.js';
 import { app } from './app.js';
+import { commentarySection } from './commentary.js';
 
 const LANG = { H: 'Hebrew', A: 'Aramaic', G: 'Greek' };
 const STATUS = {
@@ -447,6 +448,9 @@ export async function renderVerse(root, key) {
     v.o.length ? il : el('p', { class: 'small muted', text: 'STEPBible has no tokens under this verse number (a known numbering difference).' }),
     v.o.some((o) => o[5] === 'A') ? el('p', { class: 'small', text: 'Dashed outline: Aramaic.' }) : null,
     src(v.o[0] && v.o[0][5] === 'G' ? 'STEPBible TAGNT, words in the Textus Receptus' : 'STEPBible TAHOT (Leningrad Codex)')));
+
+  // Commentaries
+  parts.push(await commentarySection(key));
 
   // Cross references
   const xsec = section('Cross references', el('p', { class: 'loading', text: 'Loading…' }));

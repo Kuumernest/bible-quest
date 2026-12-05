@@ -10,6 +10,7 @@ import { app } from './app.js';
 import * as quest from './quest/quest.js';
 import { admin as questAdmin } from './quest/admin.js';
 import * as questApi from './quest/api.js';
+import * as commentary from './commentary.js';
 import * as adventure from './quest/adventure.js';
 import * as sound from './quest/sound.js';
 import * as together from './quest/together.js';
@@ -181,18 +182,20 @@ app.go = (target) => {
   if (midOrNarrow.matches) openLeft(false);
 };
 
-const QUEST_ROUTES = ['home', 'play', 'rewards', 'profile', 'account', 'admin', 'adventure', 'together', 'challenge', 'league', 'learn', 'characters'];
+// The study site (bible-study) is the reader alone: <html data-mode="reader">.
+const READER_ONLY = document.documentElement.dataset.mode === 'reader';
+const QUEST_ROUTES = READER_ONLY ? [] : ['home', 'play', 'rewards', 'profile', 'account', 'admin', 'adventure', 'together', 'challenge', 'league', 'learn', 'characters'];
 
 function parseRoute() {
   const [hashPath, queryText = ''] = location.hash.split('?');
   const parts = hashPath.replace(/^#\/?/, '').split('/').map((p) => { try { return decodeURIComponent(p); } catch { return p; } });
   const [first = '', ...rest] = parts;
   const query = Object.fromEntries(new URLSearchParams(queryText));
-  const named = ['search', 'dictionary', 'lexicon', 'compare', 'plans', 'about', 'corrections', 'collection'];
+  const named = ['search', 'dictionary', 'lexicon', 'compare', 'plans', 'about', 'corrections', 'collection', 'traditions'];
   if (named.includes(first)) return { name: first, args: rest };
   if (QUEST_ROUTES.includes(first)) return { name: first, args: rest, query, quest: true };
-  if (!first) return { name: 'home', args: [], query, quest: true };
-  if (first === 'bible') {
+  if (!first && !READER_ONLY) return { name: 'home', args: [], query, quest: true };
+  if (first === 'bible' || !first) {
     const last = store.get().history[0];
     return { name: 'reader', book: last?.book || 'Gen', chapter: last?.chapter || 1, verse: null, canonical: true };
   }
@@ -256,6 +259,7 @@ async function onRoute() {
     case 'about': await views.about(main); break;
     case 'corrections': await views.correctionsView(main); break;
     case 'collection': await views.collection(main, r.args[0]); break;
+    case 'traditions': await commentary.traditionsPage(main); break;
     case 'home': await quest.home(main); break;
     case 'together': await together.together(main); break;
     case 'challenge': await together.challenge(main, r.args[0]); break;

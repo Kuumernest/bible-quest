@@ -158,7 +158,7 @@ test('search text matches the chapter files', () => {
   assert.equal(search[31101], text(all.get('Rev.22.21')));
 });
 
-test('the site fits a Cloudflare Pages drag-and-drop upload (under 1,000 files, none over 25 MiB)', () => {
+test('the site fits Cloudflare Pages (under 20,000 files, none over 25 MiB)', () => {
   const site = path.join(ROOT, 'public');
   let files = 0;
   let largest = ['', 0];
@@ -174,7 +174,7 @@ test('the site fits a Cloudflare Pages drag-and-drop upload (under 1,000 files, 
     }
   };
   walk(site);
-  assert.ok(files < 1000, `${files} files`);
+  assert.ok(files < 20000, `${files} files`);
   assert.ok(largest[1] < 25 * 1024 * 1024, `${largest[0]} is ${largest[1]} bytes`);
   console.log(`     ${files} files; largest ${largest[0]} (${(largest[1] / 1048576).toFixed(1)} MiB)`);
 });
