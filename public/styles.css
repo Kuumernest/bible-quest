@@ -512,3 +512,7 @@ html[data-mode="reader"] .questnav { display: none !important; }
 @media (min-width: 900px) { html[data-mode="reader"] .side.right { top: 3.6rem; height: calc(100vh - 3.6rem); } }
 @media (max-width: 899px) { html[data-mode="reader"] body { padding-bottom: 0; } }
 html[data-offline="1"] a[href^="#/together"], html[data-offline="1"] a[href^="#/challenge"], html[data-offline="1"] a[href^="#/league"] { display: none; }
+.download .download-card { margin: 1rem 0; }
+.download .download-card.mine { border-color: var(--accent); }
+.download .download-card h2 { margin-top: 0; }
+.download details summary { cursor: pointer; }

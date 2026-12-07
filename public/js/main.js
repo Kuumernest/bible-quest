@@ -15,6 +15,7 @@ import * as adventure from './quest/adventure.js';
 import * as sound from './quest/sound.js';
 import * as together from './quest/together.js';
 import * as learn from './quest/learn.js';
+import { downloadPage } from './download.js';
 
 const main = $('#main');
 const left = $('#left');
@@ -193,7 +194,7 @@ function parseRoute() {
   const parts = hashPath.replace(/^#\/?/, '').split('/').map((p) => { try { return decodeURIComponent(p); } catch { return p; } });
   const [first = '', ...rest] = parts;
   const query = Object.fromEntries(new URLSearchParams(queryText));
-  const named = ['search', 'dictionary', 'lexicon', 'compare', 'plans', 'about', 'corrections', 'collection', 'traditions'];
+  const named = ['search', 'dictionary', 'lexicon', 'compare', 'plans', 'about', 'corrections', 'collection', 'traditions', 'download'];
   if (named.includes(first)) return { name: first, args: rest };
   if (ONLINE_ONLY.includes(first)) return { name: 'home', args: [], query, quest: true };
   if (QUEST_ROUTES.includes(first)) return { name: first, args: rest, query, quest: true };
@@ -263,6 +264,7 @@ async function onRoute() {
     case 'corrections': await views.correctionsView(main); break;
     case 'collection': await views.collection(main, r.args[0]); break;
     case 'traditions': await commentary.traditionsPage(main); break;
+    case 'download': await downloadPage(main); break;
     case 'home': await quest.home(main); break;
     case 'together': await together.together(main); break;
     case 'challenge': await together.challenge(main, r.args[0]); break;
