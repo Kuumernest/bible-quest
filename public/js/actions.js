@@ -40,14 +40,16 @@ export async function copyVerse(key) {
 
 export async function shareVerse(key) {
   const text = await verseCitation(key);
-  const url = `${location.origin}${location.pathname}#/${key.split('.').join('/')}`;
+  // In the offline apps the page address is local to the device, so share the text alone.
+  const local = document.documentElement.dataset.offline === '1';
+  const url = local ? '' : `${location.origin}${location.pathname}#/${key.split('.').join('/')}`;
   if (navigator.share) {
-    try { await navigator.share({ title: data.formatRef(key), text, url }); return; } catch (err) {
+    try { await navigator.share(local ? { title: data.formatRef(key), text } : { title: data.formatRef(key), text, url }); return; } catch (err) {
       if (err && err.name === 'AbortError') return;
     }
   }
-  const ok = await copyText(`${text}\n${url}`);
-  toast(ok ? 'Verse and link copied' : 'Sharing is not available here.');
+  const ok = await copyText(url ? `${text}\n${url}` : text);
+  toast(ok ? (url ? 'Verse and link copied' : 'Verse copied') : 'Sharing is not available here.');
 }
 
 export function addToCompare(key) {

@@ -56,7 +56,7 @@ Each world has a secret level that stays hidden until the player finds that worl
 
 Live, real-time play (both players answering at the same moment) is not included: it needs a separate always-connected server (Cloudflare Durable Objects) beyond Pages Functions.
 
-**Installable app (phase 6).** The site can be installed to the home screen on Android and iPhone (Profile > Install the app) and opens like an app. Pages already visited still open without a connection; the game itself needs the internet.
+**Installable app (phase 6).** The site can be installed to the home screen on Android and iPhone (Profile > Install the app) and opens like an app. Pages already visited still open without a connection; the website's game needs the internet. The Android and Windows apps (see Offline apps) work fully offline, game included.
 
 **Not built, and why.** The AI Bible study assistant and AI question writing (phase 5) were left out because AI was set aside for now, and they would need a paid AI service. French needs every screen and all game content translated, plus a French Bible text. Google Play and App Store listings need developer accounts in the owner's name. Church subscriptions need a payment provider.
 
@@ -81,7 +81,7 @@ Live, real-time play (both players answering at the same moment) is not included
 
 **Administration** (`#/admin`, for addresses listed in `ADMIN_EMAILS`, or players given the admin role): overview numbers, question review and publishing, a question editor, previews of generated questions with a switch to turn any off, player reports, players (suspend, roles, new recovery code, coin and life history), economy settings, and an audit log of every admin action. An "editor" role can manage questions but not players or settings.
 
-**Not included:** Google sign-in (needs an OAuth app), password reset by email (needs an email service), offline play, weekly missions, Adventure mode, multiplayer, and the AI features in the spec. The front end is plain JavaScript like the rest of the site, not React, so there is still no build step.
+**Not included:** Google sign-in (needs an OAuth app), password reset by email (needs an email service), offline play on the website (the Android and Windows apps play offline), weekly missions, Adventure mode, multiplayer, and the AI features in the spec. The front end is plain JavaScript like the rest of the site, not React, so there is still no build step.
 
 ### Set up the game server on Cloudflare (free)
 
@@ -96,6 +96,36 @@ The site already deploys from GitHub to Cloudflare Pages. The game adds three th
 There is no `wrangler.toml` on purpose: on Pages, a `wrangler.toml` replaces the bindings set in the dashboard.
 
 Without the database binding, the reader still works and the game pages say the game server has no database yet.
+
+## Offline apps (Android and Windows)
+
+The Android and Windows apps contain everything: the whole Bible reader with its Hebrew and Greek data, the dictionaries, all ten commentaries, and the game. Nothing is fetched from the internet. The game runs on the device: `app/engine/local-api.js` runs the same `server/` code that runs on Cloudflare, against an SQLite database (sql.js) kept in the app's storage. The page knows it is in an app from `<html data-offline="1">`, and `public/js/quest/api.js` then sends game requests to the engine instead of the network.
+
+What differs from the website:
+- **Not in the apps:** duels, group battles, player-made challenges, leagues, tournaments and the leaderboard. They need other players on a shared server. The Together tab is hidden and its links go to Home.
+- **Who Am I? questions** are published automatically in the apps (no administrator there to publish them). Every clue's reference is still checked against the KJV by `scripts/build-quest.mjs`.
+- **Progress stays on the device.** Profile > Game progress on this device saves a backup file (`.bqgame`) and restores it, for example on a new phone. On Android the backup opens the share sheet, so it can go to Drive or Files. Bible bookmarks, notes and highlights keep their own backup under Tools.
+- Sharing a verse shares the text without a link, since the app's address is local to the device.
+
+**Build**
+
+```bash
+npm install
+npm run app:android     # app/android/app/build/outputs/apk/debug/app-debug.apk
+npm run app:windows     # app/dist/Bible-Quest-Setup-<version>.exe
+npm run app:linux       # app/dist/*.AppImage
+```
+
+Android needs JDK 21 and the Android SDK (`ANDROID_HOME`). Building the Windows installer on Linux or macOS needs Wine. `npm run build:app` alone writes `app/www` (the site, the engine and every data file, about 207 MB); the APK is about 84 MB and the Windows installer about 170 MB, because the text compresses well. After changing the icons in `public/`, run `python3 scripts/app-icons.py` (needs Pillow).
+
+**Test**
+
+```bash
+npm run build:app && python3 -m http.server -d app/www 3001
+npm run test:offline    # game, reader and commentary with no server, nothing loaded from outside the app
+```
+
+**Releasing.** The debug APK installs directly on a phone (allow installs from unknown sources). Google Play needs a release build signed with your own upload key: create a keystore, add a `signingConfigs` block to `app/android/app/build.gradle`, then run `npm run app:android:release` for the `.aab`. Keep the keystore safe: Play only accepts updates signed with the same key. The Windows installer is unsigned, so Windows SmartScreen shows "Windows protected your PC" until it is signed with a code-signing certificate (set `CSC_LINK` and `CSC_KEY_PASSWORD` for electron-builder). The app id is `com.biblequest.app` in `capacitor.config.json` and `app/electron/package.json`; change it before the first store release if you own a domain, as it cannot change afterwards.
 
 ## Run it
 
@@ -240,7 +270,13 @@ server/                      Bible Quest server
   social.js                  duels, group battles, custom challenges, tournaments, leagues, leaderboards
   db.js                      database tables (created on first request)
   data/                      built by scripts/build-quest.mjs
+app/                         offline apps (see Offline apps)
+  engine/                    the game server on the device: sql.js in place of D1
+  android/                   Capacitor Android project
+  electron/                  Windows (and Linux) app
 scripts/
+  build-app.mjs              builds app/www for the apps
+  app-icons.py               app icons and splash screens
   build-data.mjs             downloads pinned sources and builds public/data
   build-quest.mjs            builds the game's question pool and checks Who Am I? clues
   build-commentary.py        builds the commentaries from CrossWire SWORD modules

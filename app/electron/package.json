@@ -1,0 +1,31 @@
+{
+  "name": "bible-quest",
+  "productName": "Bible Quest",
+  "version": "3.0.0",
+  "description": "King James Bible reader with Hebrew and Greek word study, commentaries, and the Bible Quest learning game. Works without the internet.",
+  "author": "Bible Quest",
+  "main": "main.cjs",
+  "private": true,
+  "build": {
+    "appId": "com.biblequest.app",
+    "productName": "Bible Quest",
+    "electronVersion": "45.6.1",
+    "directories": { "output": "../dist" },
+    "files": ["main.cjs", "package.json"],
+    "extraResources": [{ "from": "../www", "to": "www" }],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Bible Quest",
+      "artifactName": "Bible-Quest-Setup-${version}.exe"
+    },
+    "linux": { "target": ["AppImage"], "icon": "icon.png", "category": "Education" }
+  }
+}

@@ -16,6 +16,25 @@
     "test:api": "node tests/api_test.mjs http://localhost:8788",
     "test:quest-ui": "python3 tests/quest_ui_test.py http://localhost:8788/",
     "check": "node scripts/check.mjs",
-    "test:ui": "python3 tests/ui_test.py http://localhost:3000/"
+    "test:ui": "python3 tests/ui_test.py http://localhost:3000/",
+    "build:app": "node scripts/build-app.mjs",
+    "app:android": "node scripts/build-app.mjs && npx cap sync android && cd app/android && ./gradlew assembleDebug",
+    "app:android:release": "node scripts/build-app.mjs && npx cap sync android && cd app/android && ./gradlew assembleRelease bundleRelease",
+    "app:windows": "node scripts/build-app.mjs && electron-builder --projectDir app/electron --win --publish never",
+    "app:linux": "node scripts/build-app.mjs && electron-builder --projectDir app/electron --linux --publish never",
+    "test:offline": "python3 tests/offline_app_test.py http://localhost:3001/"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.1",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "sql.js": "1.17"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.2"
   }
 }

@@ -184,6 +184,8 @@ app.go = (target) => {
 
 // The study site (bible-study) is the reader alone: <html data-mode="reader">.
 const READER_ONLY = document.documentElement.dataset.mode === 'reader';
+// The offline apps have no server to play other people through.
+const ONLINE_ONLY = questApi.OFFLINE ? ['together', 'challenge', 'league'] : [];
 const QUEST_ROUTES = READER_ONLY ? [] : ['home', 'play', 'rewards', 'profile', 'account', 'admin', 'adventure', 'together', 'challenge', 'league', 'learn', 'characters'];
 
 function parseRoute() {
@@ -193,6 +195,7 @@ function parseRoute() {
   const query = Object.fromEntries(new URLSearchParams(queryText));
   const named = ['search', 'dictionary', 'lexicon', 'compare', 'plans', 'about', 'corrections', 'collection', 'traditions'];
   if (named.includes(first)) return { name: first, args: rest };
+  if (ONLINE_ONLY.includes(first)) return { name: 'home', args: [], query, quest: true };
   if (QUEST_ROUTES.includes(first)) return { name: first, args: rest, query, quest: true };
   if (!first && !READER_ONLY) return { name: 'home', args: [], query, quest: true };
   if (first === 'bible' || !first) {
@@ -354,6 +357,7 @@ async function start() {
 start();
 
 // Installable app and offline reading. Not on localhost, where it would hide code changes.
-if ('serviceWorker' in navigator && !/^(localhost|127\.)/.test(location.hostname)) {
+// The offline apps already hold every file, so they need no service worker.
+if ('serviceWorker' in navigator && !questApi.OFFLINE && !/^(localhost|127\.)/.test(location.hostname)) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }

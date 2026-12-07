@@ -1,6 +1,6 @@
 // Bible Quest screens: home, play, the game itself, rewards, profile and account.
 
-import { el, toast, copyText } from '../util.js';
+import { el, toast, copyText, downloadFile } from '../util.js';
 import { put } from './put.js';
 import * as api from './api.js';
 import { play as sfx } from './sound.js';
@@ -88,7 +88,7 @@ export async function home(main) {
     cur ? el('a', { class: 'btn btn-primary', href: `#/play/${cur.mode}?resume=1`, text: `Continue ${cur.name}` }) : null,
     el('a', { class: `btn${m.dailyDone ? '' : ' btn-primary'}`, href: '#/play/daily', text: m.dailyDone ? '📅 Daily Challenge done' : '📅 Daily Challenge' }),
     el('a', { class: 'btn', href: '#/play/rev', text: `🔁 Revision${m.reviewDue ? ` (${m.reviewDue} due)` : ''}` }),
-    el('a', { class: 'btn', href: '#/together', text: '⚔️ Challenge a friend' }));
+    api.OFFLINE ? null : el('a', { class: 'btn', href: '#/together', text: '⚔️ Challenge a friend' }));
   const adv = m.adventure;
   const advCard = el('a', { class: 'adventure-card', href: adv.next ? `#/adventure/${adv.next}` : '#/adventure' },
     el('span', { class: 'adv-map', 'aria-hidden': 'true', text: '🗺️' }),
@@ -403,7 +403,7 @@ export async function rewards(main) {
     },
   });
   let board = [];
-  try { board = (await api.get('leaderboard')).items; } catch { /* optional */ }
+  if (!api.OFFLINE) try { board = (await api.get('leaderboard')).items; } catch { /* optional */ }
   page(main, 'Rewards',
     statusBar(m),
     el('h1', { text: 'Rewards' }),
@@ -461,14 +461,42 @@ export async function profile(main) {
         el('span', { class: 'small', text: `Progress: ${b.value}` }))))),
     p.games.length ? el('section', { class: 'card' }, el('h2', { text: 'Recent games' }),
       el('ul', {}, ...p.games.map((x) => el('li', { text: `${new Date(x.at).toLocaleString()}: ${x.name}, ${x.correct}/${x.total}${x.perfect ? ' (perfect)' : ''}${x.win === true ? ', won' : x.win === false ? ', lost' : ''}${x.result === 'out_of_lives' ? ', out of lives' : ''}` })))) : null,
-    accountCard(main, m));
+    accountCard(main, m),
+    api.OFFLINE ? backupCard() : null);
+}
+
+// Offline apps: the game lives in a database on this device. Let the player
+// save it to a file and bring it back (new phone, reinstall).
+function backupCard() {
+  const file = el('input', { type: 'file', accept: '.bqgame,application/octet-stream', hidden: true, onchange: async () => {
+    const f = file.files[0];
+    if (!f) return;
+    if (!confirm('Replace the game progress on this device with the progress in this file?')) return;
+    try {
+      const engine = await import('../offline/engine.js');
+      await engine.importGame(new Uint8Array(await f.arrayBuffer()));
+      toast('Game progress restored.');
+      location.hash = '#/';
+      location.reload();
+    } catch { toast('That file is not a Bible Quest game backup.'); }
+  } });
+  return el('section', { class: 'card' }, el('h2', { text: 'Game progress on this device' }),
+    el('p', { class: 'small', text: 'This app plays without the internet, so your progress is kept on this device only. Save a backup to move it to another device or keep it safe. Bible bookmarks, notes and highlights have their own backup under Tools.' }),
+    el('div', { class: 'quick' },
+      el('button', { type: 'button', class: 'btn', text: '💾 Save a backup', onclick: async () => {
+        const engine = await import('../offline/engine.js');
+        const bytes = await engine.exportGame();
+        await downloadFile(`bible-quest-${new Date().toISOString().slice(0, 10)}.bqgame`, bytes, 'application/octet-stream');
+      } }),
+      el('button', { type: 'button', class: 'btn', text: '📂 Restore a backup', onclick: () => file.click() }),
+      file));
 }
 
 // The browser's "install app" offer, saved when it arrives.
 let installEvent = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; });
 function installButton() {
-  const standalone = window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone;
+  const standalone = api.OFFLINE || window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone;
   if (standalone) return null;
   return el('button', { type: 'button', class: 'btn', text: '📲 Install the app', onclick: async () => {
     if (installEvent) { installEvent.prompt(); await installEvent.userChoice; installEvent = null; return; }

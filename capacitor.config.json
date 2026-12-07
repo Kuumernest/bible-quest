@@ -1,0 +1,17 @@
+{
+  "appId": "com.biblequest.app",
+  "appName": "Bible Quest",
+  "webDir": "app/www",
+  "android": {
+    "path": "app/android"
+  },
+  "server": {
+    "androidScheme": "https"
+  },
+  "backgroundColor": "#13213f",
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

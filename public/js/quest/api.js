@@ -2,6 +2,9 @@
 
 let clockOffset = 0; // server time minus browser time
 
+// True in the Android and Windows apps, which play without a server.
+export const OFFLINE = document.documentElement.dataset.offline === '1';
+
 export class ApiError extends Error {
   constructor(status, code, message, data) {
     super(message);
@@ -15,10 +18,22 @@ export async function api(method, path, body) {
   const headers = {};
   if (method !== 'GET') { headers['x-requested-with'] = 'bible-quest'; headers['content-type'] = 'application/json'; }
   let res;
-  try {
-    res = await fetch(`api/${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin' });
-  } catch {
-    throw new ApiError(0, 'offline', 'Could not reach the game server. Check your connection.');
+  const init = { method, headers, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin' };
+  if (OFFLINE) {
+    // The offline apps run the game on the device (see app/engine/local-api.js).
+    try {
+      const engine = await import('../offline/engine.js');
+      res = await engine.localFetch(path, init);
+    } catch (e) {
+      console.error(e);
+      throw new ApiError(0, 'offline', 'The game could not start on this device.');
+    }
+  } else {
+    try {
+      res = await fetch(`api/${path}`, init);
+    } catch {
+      throw new ApiError(0, 'offline', 'Could not reach the game server. Check your connection.');
+    }
   }
   let data = null;
   try { data = await res.json(); } catch { /* not JSON */ }

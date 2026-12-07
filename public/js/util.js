@@ -85,8 +85,30 @@ export function richText(runs, onRef) {
 
 export const refHash = (key) => `#/${key.split('.').join('/')}`;
 
-export function downloadFile(name, text, type = 'application/json') {
-  const url = URL.createObjectURL(new Blob([text], { type }));
+// Saves a file for the user. In the Android app, where web downloads do not
+// work, it is written to the app's cache and handed to the share sheet so the
+// user can save it to Files, Drive or another app.
+export async function downloadFile(name, content, type = 'application/json') {
+  const cap = window.Capacitor;
+  if (cap?.isNativePlatform?.() && cap.Plugins?.Filesystem && cap.Plugins?.Share) {
+    let data = content;
+    let encoding = 'utf8';
+    if (typeof content !== 'string') {
+      const bytes = content instanceof Uint8Array ? content : new Uint8Array(content);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      data = btoa(bin);
+      encoding = undefined; // base64
+    }
+    try {
+      const { uri } = await cap.Plugins.Filesystem.writeFile({ path: name, data, directory: 'CACHE', ...(encoding ? { encoding } : {}) });
+      await cap.Plugins.Share.share({ title: name, files: [uri] });
+    } catch (e) {
+      if (!/cancel/i.test(String(e?.message || e))) toast('Could not save the file.');
+    }
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([content], { type }));
   const a = el('a', { href: url, download: name });
   document.body.append(a);
   a.click();
