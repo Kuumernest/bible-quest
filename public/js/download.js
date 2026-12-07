@@ -55,7 +55,6 @@ export async function downloadPage(main) {
   } catch { /* offline or rate limited: the fixed links below still work */ }
   const latest = releases?.[0] || null;
 
-  const order = [...PLATFORMS].sort((a, b) => (b.id === mine) - (a.id === mine));
   const parts = [];
   if (latest) {
     parts.push(el('p', {}, el('strong', { text: `Latest version: ${latest.name || latest.tag_name}` }), ` · released ${day(latest.published_at)} · `,
@@ -66,7 +65,19 @@ export async function downloadPage(main) {
   if (mine === 'ios') {
     parts.push(el('div', { class: 'error-box', text: 'There is no iPhone or iPad app yet. On an iPhone you can keep using this website: in Safari tap Share, then Add to Home Screen.' }));
   }
-  parts.push(...order.map((p) => platformCard(p, latest, p.id === mine)));
+  // One download button for the device in hand; the other platforms are
+  // folded away so a phone never shows a Windows button next to its own.
+  const own = PLATFORMS.find((p) => p.id === mine);
+  if (own) {
+    parts.push(platformCard(own, latest, true));
+    parts.push(el('details', { class: 'other-devices' }, el('summary', { text: 'Downloading for another device?' }),
+      ...PLATFORMS.filter((p) => p !== own).map((p) => platformCard(p, latest, false))));
+  } else if (mine === 'ios') {
+    parts.push(el('details', { class: 'other-devices' }, el('summary', { text: 'Download for an Android phone or a Windows computer' }),
+      ...PLATFORMS.map((p) => platformCard(p, latest, false))));
+  } else {
+    parts.push(...PLATFORMS.map((p) => platformCard(p, latest, false)));
+  }
   if (latest?.body) parts.push(el('h2', { text: 'What is in this version' }), el('p', { class: 'small', text: latest.body }));
 
   const older = (releases || []).slice(1);

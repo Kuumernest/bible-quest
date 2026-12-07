@@ -516,3 +516,5 @@ html[data-offline="1"] a[href^="#/together"], html[data-offline="1"] a[href^="#/
 .download .download-card.mine { border-color: var(--accent); }
 .download .download-card h2 { margin-top: 0; }
 .download details summary { cursor: pointer; }
+.download .other-devices { margin: 1rem 0; }
+.download .other-devices > summary { cursor: pointer; color: var(--muted); }
