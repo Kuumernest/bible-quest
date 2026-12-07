@@ -224,7 +224,7 @@ async def run(p, mobile):
     d = await dl.value
     path = await d.path()
     check(f'{tag}: game backup downloads an SQLite file', open(path, 'rb').read(16) == b'SQLite format 3\x00')
-    check(f'{tag}: no Install button in the app', not await page.get_by_role('button', name='Install the app').count())
+    check(f'{tag}: no Get the app button in the app', not await page.get_by_role('link', name='Get the app').count())
 
     # Bible reader, word study and commentary, all from local files
     await page.goto(BASE + '#/John/3/16')

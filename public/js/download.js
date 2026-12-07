@@ -1,6 +1,13 @@
 // Download page (#/download): the offline apps, read live from the project's
 // GitHub releases, with the newest version first.
-import { el, APP_DOWNLOADS } from './util.js';
+import { el, toast, APP_DOWNLOADS } from './util.js';
+
+// The browser's offer to install the website as an app, saved when it arrives
+// (Chrome and Edge). Registered when the site starts, since main.js imports
+// this module, so it is ready by the time the Download page opens.
+let installEvent = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; });
+window.addEventListener('appinstalled', () => { installEvent = null; });
 
 const REPO = 'Kuumernest/bible-quest';
 const API = `https://api.github.com/repos/${REPO}/releases?per_page=10`;
@@ -16,6 +23,22 @@ const PLATFORMS = [
   },
 ];
 
+// Mac, Linux and ChromeOS have no native app yet: offer the website itself as
+// an installed app instead.
+const WEB_INSTALL = { mac: 'Mac', linux: 'Linux', chromeos: 'Chromebook' };
+
+function webInstallCard(mine) {
+  if (window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone) return null;
+  const safari = mine === 'mac' && /safari/i.test(navigator.userAgent) && !/chrome|chromium|edg/i.test(navigator.userAgent);
+  return el('section', { class: 'card download-card mine' },
+    el('h2', { text: `💻 ${WEB_INSTALL[mine]} (this device)` }),
+    el('p', { class: 'small', text: 'There is no app to download for this computer yet. You can install the website instead: it opens in its own window like an app. The game and anything you have not opened before still need the internet.' }),
+    el('p', {}, el('button', { type: 'button', class: 'btn btn-primary', text: '📲 Install the web version', onclick: async () => {
+      if (installEvent) { installEvent.prompt(); await installEvent.userChoice; installEvent = null; return; }
+      toast(safari ? 'In Safari, choose File, then Add to Dock.' : 'Use your browser menu and choose Install app or Add to Home screen.');
+    } })));
+}
+
 const size = (b) => `${(b / 1048576).toFixed(0)} MB`;
 const day = (s) => new Date(s).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
 
@@ -24,6 +47,9 @@ function detect() {
   if (/android/i.test(ua)) return 'android';
   if (/iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
   if (/windows/i.test(ua)) return 'windows';
+  if (/CrOS/.test(ua)) return 'chromeos';
+  if (/macintosh|mac os x/i.test(ua)) return 'mac';
+  if (/linux/i.test(ua)) return 'linux';
   return null;
 }
 
@@ -76,6 +102,7 @@ export async function downloadPage(main) {
     parts.push(el('details', { class: 'other-devices' }, el('summary', { text: 'Download for an Android phone or a Windows computer' }),
       ...PLATFORMS.map((p) => platformCard(p, latest, false))));
   } else {
+    if (WEB_INSTALL[mine]) parts.push(webInstallCard(mine));
     parts.push(...PLATFORMS.map((p) => platformCard(p, latest, false)));
   }
   if (latest?.body) parts.push(el('h2', { text: 'What is in this version' }), el('p', { class: 'small', text: latest.body }));

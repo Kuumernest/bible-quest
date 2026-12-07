@@ -56,7 +56,7 @@ Each world has a secret level that stays hidden until the player finds that worl
 
 Live, real-time play (both players answering at the same moment) is not included: it needs a separate always-connected server (Cloudflare Durable Objects) beyond Pages Functions.
 
-**Installable app (phase 6).** The site can be installed to the home screen on Android and iPhone (Profile > Install the app) and opens like an app. Pages already visited still open without a connection; the website's game needs the internet. The Android and Windows apps (see Offline apps) work fully offline, game included.
+**Installable app (phase 6).** The site can be installed to the home screen on Android and iPhone and opens like an app. Profile > Get the app opens the Download page, which offers the Android and Windows apps, the Add to Home Screen steps on iPhone and iPad, and an Install the web version button on Mac, Linux and ChromeOS. Pages already visited still open without a connection; the website's game needs the internet. The Android and Windows apps (see Offline apps) work fully offline, game included.
 
 **Not built, and why.** The AI Bible study assistant and AI question writing (phase 5) were left out because AI was set aside for now, and they would need a paid AI service. French needs every screen and all game content translated, plus a French Bible text. Google Play and App Store listings need developer accounts in the owner's name. Church subscriptions need a payment provider.
 

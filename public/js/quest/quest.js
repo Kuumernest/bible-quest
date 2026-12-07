@@ -444,7 +444,7 @@ export async function profile(main) {
   page(main, 'Profile',
     statusBar(m),
     el('h1', { text: p.name }),
-    el('div', { class: 'quick' }, el('a', { class: 'btn', href: '#/rewards', text: '🎁 Rewards and lives' }), el('a', { class: 'btn', href: '#/learn', text: '📈 Your learning' }), installButton()),
+    el('div', { class: 'quick' }, el('a', { class: 'btn', href: '#/rewards', text: '🎁 Rewards and lives' }), el('a', { class: 'btn', href: '#/learn', text: '📈 Your learning' }), getAppButton()),
     el('p', { class: 'muted', text: `${p.rank.name} · ${p.xp.toLocaleString()} XP · ${p.mastered} mastered · playing since ${new Date(p.since).toLocaleDateString()}` }),
     el('section', { class: 'card' }, el('h2', { text: 'Ranks' }),
       el('ol', { class: 'ranks' }, ...p.ranks.map((r, i) => el('li', { class: i === p.rank.index ? 'current' : i < p.rank.index ? 'past' : '' },
@@ -463,7 +463,7 @@ export async function profile(main) {
     p.games.length ? el('section', { class: 'card' }, el('h2', { text: 'Recent games' }),
       el('ul', {}, ...p.games.map((x) => el('li', { text: `${new Date(x.at).toLocaleString()}: ${x.name}, ${x.correct}/${x.total}${x.perfect ? ' (perfect)' : ''}${x.win === true ? ', won' : x.win === false ? ', lost' : ''}${x.result === 'out_of_lives' ? ', out of lives' : ''}` })))) : null,
     accountCard(main, m),
-    api.OFFLINE ? backupCard() : appDownloads());
+    api.OFFLINE ? backupCard() : null);
 }
 
 // Offline apps: the game lives in a database on this device. Let the player
@@ -493,16 +493,12 @@ function backupCard() {
       file));
 }
 
-// The browser's "install app" offer, saved when it arrives.
-let installEvent = null;
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; });
-function installButton() {
-  const standalone = api.OFFLINE || window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone;
-  if (standalone) return null;
-  return el('button', { type: 'button', class: 'btn', text: '📲 Install the app', onclick: async () => {
-    if (installEvent) { installEvent.prompt(); await installEvent.userChoice; installEvent = null; return; }
-    toast(/iphone|ipad/i.test(navigator.userAgent) ? 'In Safari, tap Share, then Add to Home Screen.' : 'Use your browser menu and choose Install app or Add to Home screen.');
-  } });
+// Profile's link to the Download page (native apps, and the web install where
+// there is no native app). Not shown inside the apps or on the reader-only site.
+function getAppButton() {
+  const d = document.documentElement.dataset;
+  if (d.offline === '1' || d.mode === 'reader') return null;
+  return el('a', { class: 'btn', href: '#/download', text: '📲 Get the app' });
 }
 
 function accountCard(main, m) {

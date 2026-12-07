@@ -36,6 +36,10 @@ async def run(p, mobile):
     browser = await p.chromium.launch(**launch)
     ctx = await browser.new_context(viewport={'width': 390, 'height': 844} if mobile else {'width': 1280, 'height': 900},
                                     has_touch=mobile, is_mobile=mobile, extra_http_headers={'cf-connecting-ip': f'10.9.{int(mobile)}.{int(time.time()) % 250}'})
+    # The Download page reads releases from GitHub. Answer it here: the test's
+    # cf-connecting-ip header would make GitHub refuse the request (CORS), and
+    # this test is about the game, not GitHub.
+    await ctx.route('https://api.github.com/**', lambda route: route.fulfill(status=200, content_type='application/json', body='[]'))
     page = await ctx.new_page()
     tag = 'mobile' if mobile else 'desktop'
     errors = []
@@ -211,6 +215,16 @@ async def run(p, mobile):
     await page.goto(BASE + '#/profile')
     await page.wait_for_selector('.badges')
     check(f'{tag}: profile shows badges and ranks', await page.locator('.badge').count() >= 5 and 'Bible Legend' in await page.text_content('.ranks'))
+    get_app = page.get_by_role('link', name='Get the app')
+    check(f'{tag}: profile has one Get the app button', await get_app.count() == 1)
+    check(f'{tag}: Get the app sits in the top row with Rewards and Your learning',
+          await page.locator('.quick', has=page.get_by_role('link', name='Rewards and lives')).get_by_role('link', name='Get the app').count() == 1)
+    check(f'{tag}: Get the app links to the Download page', await get_app.get_attribute('href') == '#/download')
+    check(f'{tag}: profile has no Install the app button', not await page.get_by_role('button', name='Install the app').count())
+    check(f'{tag}: profile has no Get the app card', not await page.locator('.app-downloads').count())
+    await get_app.click()
+    await page.wait_for_selector('.download h1')
+    check(f'{tag}: Get the app opens the Download page', page.url.endswith('#/download'))
     await page.goto(BASE + '#/account/register')
     email = f'ui-{tag}-{int(time.time())}@example.com'
     await page.fill('input[name=email]', email)
