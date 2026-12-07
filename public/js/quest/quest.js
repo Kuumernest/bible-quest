@@ -1,6 +1,6 @@
 // Bible Quest screens: home, play, the game itself, rewards, profile and account.
 
-import { el, toast, copyText, downloadFile } from '../util.js';
+import { el, toast, copyText, downloadFile, appDownloads } from '../util.js';
 import { put } from './put.js';
 import * as api from './api.js';
 import { play as sfx } from './sound.js';
@@ -131,7 +131,8 @@ function welcome(main, err) {
         try { await api.post('auth/guest'); await home(main); } catch (x) { toast(x.message); e.target.disabled = false; }
       } }),
       el('a', { class: 'btn', href: '#/account/login', text: 'I have an account' })),
-    el('p', {}, el('a', { href: '#/Gen/1', text: 'Or just read the Bible →' })));
+    el('p', {}, el('a', { href: '#/Gen/1', text: 'Or just read the Bible →' })),
+    appDownloads());
 }
 
 function onboarding(main, m) {
@@ -462,7 +463,7 @@ export async function profile(main) {
     p.games.length ? el('section', { class: 'card' }, el('h2', { text: 'Recent games' }),
       el('ul', {}, ...p.games.map((x) => el('li', { text: `${new Date(x.at).toLocaleString()}: ${x.name}, ${x.correct}/${x.total}${x.perfect ? ' (perfect)' : ''}${x.win === true ? ', won' : x.win === false ? ', lost' : ''}${x.result === 'out_of_lives' ? ', out of lives' : ''}` })))) : null,
     accountCard(main, m),
-    api.OFFLINE ? backupCard() : null);
+    api.OFFLINE ? backupCard() : appDownloads());
 }
 
 // Offline apps: the game lives in a database on this device. Let the player

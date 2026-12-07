@@ -117,3 +117,26 @@ export async function downloadFile(name, content, type = 'application/json') {
 }
 
 export const plural = (n, one, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
+
+// Download links for the offline apps. They point at the newest GitHub release,
+// whose files keep these names (see .github/workflows/build-apps.yml).
+const RELEASES = 'https://github.com/Kuumernest/bible-quest/releases';
+export const APP_DOWNLOADS = {
+  android: `${RELEASES}/latest/download/Bible-Quest-Android.apk`,
+  windows: `${RELEASES}/latest/download/Bible-Quest-Windows-Setup.exe`,
+  page: `${RELEASES}/latest`,
+};
+
+// "Get the app" links, or null inside the apps themselves and on the
+// reader-only study site.
+export function appDownloads({ compact = false } = {}) {
+  const d = document.documentElement.dataset;
+  if (d.offline === '1' || d.mode === 'reader') return null;
+  const links = el('div', { class: 'quick' },
+    el('a', { class: 'btn', href: APP_DOWNLOADS.android, rel: 'noopener', text: '🤖 Android app' }),
+    el('a', { class: 'btn', href: APP_DOWNLOADS.windows, rel: 'noopener', text: '🪟 Windows app' }));
+  const note = el('p', { class: 'small muted' }, 'Free. The whole Bible, word study, commentaries and the game, all working without the internet. ',
+    el('a', { href: APP_DOWNLOADS.page, target: '_blank', rel: 'noopener', text: 'Install help' }));
+  return compact ? el('div', { class: 'app-downloads' }, links, note)
+    : el('section', { class: 'card app-downloads' }, el('h2', { text: '📲 Get the app' }), links, note);
+}

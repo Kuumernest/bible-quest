@@ -1,7 +1,7 @@
 // Left panel: books, personal library and study tools.
 import * as data from './data.js';
 import * as store from './store.js';
-import { el, $, downloadFile, toast, plural } from './util.js';
+import { el, $, downloadFile, toast, plural, appDownloads } from './util.js';
 import { app } from './app.js';
 
 let tab = 'books';
@@ -158,6 +158,9 @@ function tools(body) {
       toast('All personal data deleted');
     }
   } })));
+
+  const apps = appDownloads({ compact: true });
+  if (apps) body.append(el('h2', { text: 'Get the app' }), apps);
 
   body.append(el('h2', { text: 'About' }), el('ul', { class: 'list' },
     link('#/about', 'Sources, licences and data quality'), link('#/corrections', 'Text corrections')));
